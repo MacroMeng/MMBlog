@@ -4,14 +4,13 @@ description: 真没想到这是第二篇正文
 blog:
   date: 2026-10-07 00:00
   summary: 批判试图强兼 Fabric、Forge、NeoForge 三巨头的 Forbric 模组加载器，探讨面向愿望编程与 Vibe Coding 的问题。
-  image: /covers/Simple.png
-  imageAlt: 赛博檄文与 Minecraft 模组加载器批判插图
   author: meng
   tags: [MDiatribe, Minecraft, Java]
   category: MDiatribe
   scope: site
 license: CC-BY-4.0
 ---
+
 # MDiatribe 赛博檄文 Vol.1 Forbric：什么叫你统一了 MC 模组加载器三巨头
 
 ## TL;DR

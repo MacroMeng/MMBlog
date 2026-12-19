@@ -1,17 +1,15 @@
 ---
 title: CyIME 很好，但也不好
-description: 又一个 Rime 输入法前端和它的使用体验，以及为什么 Rime 总不能匹配上我们的心意
 blog:
   date: 2026-11-08 11:59
   summary: 又一个 Rime 输入法前端和它的使用体验，以及为什么 Rime 总不能匹配上我们的心意
-  image: /covers/Simple.png
-  imageAlt: 默认图片
   author: MacrosMeng
   tags: [Moments, IME, Rime]
   category: Moments
   scope: site
 license: CC-BY-4.0
 ---
+
 # CyIME 很好，但也不好
 
 我要先下一个暴论，那就是没有一个基于 Rime 的（安卓）输入法能做平衡性。
@@ -29,7 +27,7 @@ license: CC-BY-4.0
 我必须先说明一下，我在 B 站上看到这玩意儿的宣传片时，Like bro wtf 这是一个长达十几分钟仅仅打字的视频。
 
 我理解作者为什么要这样干，不过顺带夸一声，降低完播率的好方法啊兄弟。你用 PPT 用得好我都不会说什么（Ref：SecRandom 2 宣传片）。不过本着试试的原则，我还是使用了它，然后我就被 AI
- 文风……淹死了。
+文风……淹死了。
 
 **我在这里恳求各位，你全 Vibe 我都不说什么，别拿 AI 写文案行吗。** _**算我求你了。**_
 

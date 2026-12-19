@@ -4,10 +4,15 @@ import { useData } from "vitepress";
 import DefaultTheme from "vitepress/theme-without-fonts";
 import VPNavBarSearch from "vitepress/dist/client/theme-default/components/VPNavBarSearch.vue";
 import ExpressiveShapeField from "./components/ExpressiveShapeField.vue";
+import BlogBrowseAnimations from "./components/BlogBrowseAnimations.vue";
+import BlogLoadingIndicator from "./components/BlogLoadingIndicator.vue";
+import BlogPaginator from "./components/BlogPaginator.vue";
+import Giscus from "./components/Giscus.vue";
 import LicenseCard from "./components/LicenseCard.vue";
 import LinkPreview from "./components/LinkPreview.vue";
 import M3ENavBar from "./components/M3ENavBar.vue";
 import BackToTop from "./components/BackToTop.vue";
+import PageLoadingIndicator from "./components/PageLoadingIndicator.vue";
 import SiteFooter from "./components/SiteFooter.vue";
 import ThemeSync from "./components/ThemeSync.vue";
 import M3EHome from "./layouts/M3EHome.vue";
@@ -19,6 +24,7 @@ const isAboutPage = computed(() =>
     .split(/\s+/)
     .includes("about-page"),
 );
+const isBlogPost = computed(() => Boolean(frontmatter.value.blog));
 </script>
 
 <template>
@@ -52,6 +58,7 @@ const isAboutPage = computed(() =>
       -->
       <template #doc-after>
         <LicenseCard />
+        <Giscus v-if="isBlogPost" />
       </template>
       <template #layout-bottom>
         <SiteFooter />
@@ -60,6 +67,10 @@ const isAboutPage = computed(() =>
 
     <LinkPreview />
     <BackToTop />
+    <PageLoadingIndicator />
+    <BlogPaginator />
+    <BlogBrowseAnimations />
+    <BlogLoadingIndicator />
   </div>
 </template>
 

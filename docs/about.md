@@ -18,7 +18,7 @@ description: 关于我以及这个用 VitePress 和 Material 3 Expressive 搭起
     </p>
   </div>
 
-  <ProfileCard :show-socials="false" />
+  <ProfileCard :show-socials="false" :show-status="false" />
 </div>
 
 <SocialLinks />

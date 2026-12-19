@@ -6,6 +6,7 @@ import { resolveHref } from "../utils/url";
 import { DEFAULT_STAT_SHAPES } from "../utils/shapes";
 import type { M3EShapeName } from "../types/site-config";
 import ExpressiveShapeField from "../components/ExpressiveShapeField.vue";
+import HomeCarousel from "../components/HomeCarousel.vue";
 import OneLiner from "../components/OneLiner.vue";
 import PostCard from "../components/PostCard.vue";
 import ProfileCard from "../components/ProfileCard.vue";
@@ -136,6 +137,16 @@ function statShape(stat: { shape?: M3EShapeName }, index: number) {
       <p v-else class="empty-state">{{ config.home.latest.empty }}</p>
     </section>
 
+    <section class="section home-reading" aria-labelledby="reading-title">
+      <div class="section__heading">
+        <div>
+          <p class="section__eyebrow">READING</p>
+          <h2 id="reading-title">精选文章</h2>
+        </div>
+      </div>
+      <HomeCarousel />
+    </section>
+
     <section class="section home-about" aria-labelledby="about-title">
       <div class="home-about__copy">
         <p class="section__eyebrow">{{ config.home.about.eyebrow }}</p>
@@ -162,13 +173,18 @@ function statShape(stat: { shape?: M3EShapeName }, index: number) {
 
 <style scoped>
 .m3e-home {
+  /* Shared container insets for the Hero and every home section, so the edge
+     spacing and max width stay in lockstep. */
+  --m3e-home-max-inline: 1152px;
+  --m3e-home-edge-inline: var(--md-sys-measurement-space300);
+
   background: var(--md-sys-color-surface);
 }
 
 .hero {
   position: relative;
   overflow: hidden;
-  padding: var(--md-sys-measurement-space500) var(--md-sys-measurement-space300)
+  padding: var(--md-sys-measurement-space500) var(--m3e-home-edge-inline)
     var(--md-sys-measurement-space800);
   border-block-end: 1px solid var(--md-sys-color-outline-variant);
   background:
@@ -200,7 +216,7 @@ function statShape(stat: { shape?: M3EShapeName }, index: number) {
   grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
   align-items: center;
   gap: var(--md-sys-measurement-space700);
-  max-inline-size: 1152px;
+  max-inline-size: var(--m3e-home-max-inline);
   margin-inline: auto;
 }
 
@@ -297,9 +313,9 @@ function statShape(stat: { shape?: M3EShapeName }, index: number) {
 
 .hero__aside {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
-  gap: var(--md-sys-measurement-space150) var(--md-sys-measurement-space200);
+  gap: var(--md-sys-measurement-space150) var(--md-sys-measurement-space150);
   min-inline-size: 0;
 }
 
@@ -321,21 +337,15 @@ function statShape(stat: { shape?: M3EShapeName }, index: number) {
 }
 
 .hero__aside > .stat-card:nth-child(1) {
-  --stat-rotate: -2.4deg;
+  --stat-rotate: -2.2deg;
 }
 
 .hero__aside > .stat-card:nth-child(2) {
-  --stat-rotate: 2deg;
-
-  margin-block-start: var(--md-sys-measurement-space400);
+  --stat-rotate: 1.6deg;
 }
 
 .hero__aside > .stat-card:nth-child(3) {
-  --stat-rotate: -1.2deg;
-
-  grid-column: 1 / -1;
-  justify-self: center;
-  inline-size: calc(50% - var(--md-sys-measurement-space100));
+  --stat-rotate: -1.4deg;
 }
 
 .stat-card__shape {
@@ -451,10 +461,12 @@ function statShape(stat: { shape?: M3EShapeName }, index: number) {
 }
 
 .section {
-  max-inline-size: 1152px;
+  max-inline-size: var(--m3e-home-max-inline);
   margin-inline: auto;
-  padding: var(--md-sys-measurement-space900) var(--md-sys-measurement-space300)
-    0;
+  /* No top padding: the Hero's own bottom padding (space800) is the visual
+     gap, keeping the Hero → latest-section distance equal to the Hero's
+     bottom edge spacing. */
+  padding: 0 var(--m3e-home-edge-inline) 0;
 }
 
 .section__heading {
@@ -491,6 +503,10 @@ function statShape(stat: { shape?: M3EShapeName }, index: number) {
   border-radius: var(--md-sys-shape-corner-large);
   background: var(--md-sys-color-surface-container);
   color: var(--md-sys-color-on-surface-variant);
+}
+
+.home-reading {
+  margin-block-start: var(--md-sys-measurement-space900);
 }
 
 .home-about {
@@ -548,9 +564,13 @@ function statShape(stat: { shape?: M3EShapeName }, index: number) {
 }
 
 @media (max-width: 560px) {
+  .m3e-home {
+    --m3e-home-edge-inline: var(--md-sys-measurement-space250);
+  }
+
   .hero {
-    padding: var(--md-sys-measurement-space500)
-      var(--md-sys-measurement-space250) var(--md-sys-measurement-space600);
+    padding: var(--md-sys-measurement-space500) var(--m3e-home-edge-inline)
+      var(--md-sys-measurement-space600);
   }
 
   .hero__title {
@@ -558,8 +578,7 @@ function statShape(stat: { shape?: M3EShapeName }, index: number) {
   }
 
   .section {
-    padding: var(--md-sys-measurement-space700)
-      var(--md-sys-measurement-space250) 0;
+    padding: 0 var(--m3e-home-edge-inline) 0;
   }
 
   .section__heading {
@@ -577,6 +596,20 @@ function statShape(stat: { shape?: M3EShapeName }, index: number) {
 @media (max-width: 360px) {
   .hero__title {
     font-size: 2rem;
+  }
+}
+
+@media (max-width: 420px) {
+  /* Keep the three stat cards from crowding on the smallest screens: stack
+     them so the values and labels stay readable. */
+  .hero__aside {
+    grid-template-columns: 1fr;
+    max-inline-size: none;
+  }
+
+  .hero__aside > .stat-card:nth-child(2),
+  .hero__aside > .stat-card:nth-child(3) {
+    --stat-rotate: 0deg;
   }
 }
 

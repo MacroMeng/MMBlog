@@ -3,10 +3,18 @@ import { useM3EConfig } from "../composables/useM3EConfig";
 import { resolveAsset, resolveHref } from "../utils/url";
 import SocialLinks from "./SocialLinks.vue";
 
-withDefaults(defineProps<{ compact?: boolean; showSocials?: boolean }>(), {
-  compact: false,
-  showSocials: true,
-});
+withDefaults(
+  defineProps<{
+    compact?: boolean;
+    showSocials?: boolean;
+    showStatus?: boolean;
+  }>(),
+  {
+    compact: false,
+    showSocials: true,
+    showStatus: true,
+  },
+);
 
 const config = useM3EConfig();
 </script>
@@ -28,7 +36,11 @@ const config = useM3EConfig();
             loading="lazy"
           />
         </m3e-avatar>
-        <span class="profile-card__status" aria-hidden="true"></span>
+        <span
+          v-if="showStatus"
+          class="profile-card__status"
+          aria-hidden="true"
+        ></span>
       </div>
 
       <div class="profile-card__body">

@@ -6,7 +6,7 @@ outline: false
 blog-index:
   scope: site
   layout: grid
-  pageSize: 9
+  pageSize: 10
   categoryLimit: 5
   tagLimit: 12
 ---

@@ -1,17 +1,15 @@
 ---
 title: 构建第 4 代 MMSite
-description: 创建主题，研究 Agent Harness……到激进地使用 Vibe Coding
 blog:
   date: 2026-11-01 17:00
   summary: 创建主题，研究 Agent Harness……到激进地使用 Vibe Coding
-  image: /covers/Simple.png
-  imageAlt: 默认图片
   author: MacrosMeng
   tags: [Moments, Annoucements, Web, AI]
   category: Moments
   scope: site
 license: CC-BY-4.0
 ---
+
 # 构建第 4 代 MMSite
 
 你是说 MMSite 已经到第四代了？
@@ -32,7 +30,7 @@ license: CC-BY-4.0
 
 **它太复杂了。**抛开我是 P 人以及我有~~疑病症怀疑自己是 ADHD 的受害者导致我一整天耗在书房里只写了一张卷子~~的原因之外，还有很多功能我也用不到：~~我真的要把我可怜的设备数量写在里面让别人觉得我很可怜施舍我点投啃吗？~~
 
-实话说它的设计其实挺好的，但也只是挺好的，我看不出它 *Expressive* 在哪。Material 3，确实有风味，好看，但称不上 M3E：我心目中的 M3E 应该是那种形状丰富，大按钮多变动画的那种。Shirone 太过平淡了，除了配色外就是个标准的 MD3 外观。
+实话说它的设计其实挺好的，但也只是挺好的，我看不出它 _Expressive_ 在哪。Material 3，确实有风味，好看，但称不上 M3E：我心目中的 M3E 应该是那种形状丰富，大按钮多变动画的那种。Shirone 太过平淡了，除了配色外就是个标准的 MD3 外观。
 
 所以我构建了它！M33E 主题。~~其实要我说，它也不怎么 Expressive，还有很多小毛病……但毕竟是我使唤大肥鱼写的口牙！~~
 

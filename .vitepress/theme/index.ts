@@ -27,8 +27,12 @@ import "@m3e/web/shape";
 import "@m3e/web/core/anchoring";
 import "@m3e/web/heading";
 import "@m3e/web/progress-indicator";
+import "@m3e/web/loading-indicator";
+import "@m3e/web/carousel";
+import "@m3e/web/paginator";
+import "@m3e/web/callout";
+import "@m3e/web/checkbox";
 import "@m3e/web/fab";
-import "@m3e/web/skeleton";
 
 // Plugin base styles first; our M3E bridge remaps VitePress / blog-plugin CSS
 // variables to the Material roles published by m3e-theme.
@@ -39,8 +43,14 @@ import "./styles/links.css";
 import "./styles/blog.css";
 
 import Layout from "./Layout.vue";
+import BlogBrowseAnimations from "./components/BlogBrowseAnimations.vue";
+import BlogLoadingIndicator from "./components/BlogLoadingIndicator.vue";
+import BlogPaginator from "./components/BlogPaginator.vue";
+import Giscus from "./components/Giscus.vue";
+import HomeCarousel from "./components/HomeCarousel.vue";
 import LicenseCard from "./components/LicenseCard.vue";
 import OneLiner from "./components/OneLiner.vue";
+import PageLoadingIndicator from "./components/PageLoadingIndicator.vue";
 import PostCard from "./components/PostCard.vue";
 import ProfileCard from "./components/ProfileCard.vue";
 import SiteFooter from "./components/SiteFooter.vue";
@@ -109,6 +119,12 @@ export default {
     app.component("LicenseCard", LicenseCard);
     app.component("SiteFooter", SiteFooter);
     app.component("OneLiner", OneLiner);
+    app.component("HomeCarousel", HomeCarousel);
+    app.component("PageLoadingIndicator", PageLoadingIndicator);
+    app.component("BlogPaginator", BlogPaginator);
+    app.component("BlogBrowseAnimations", BlogBrowseAnimations);
+    app.component("BlogLoadingIndicator", BlogLoadingIndicator);
+    app.component("Giscus", Giscus);
 
     // Belt and braces for any MathJax or m3e element emitted at runtime.
     app.config.compilerOptions.isCustomElement = isCustomElement;

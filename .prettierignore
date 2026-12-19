@@ -2,4 +2,6 @@ node_modules
 .vitepress/dist
 .vitepress/cache
 .vitepress/theme/styles/tokens.css
+.vitepress/theme/styles/fallback-colors.css
+docs/public/giscus-theme.css
 pnpm-lock.yaml

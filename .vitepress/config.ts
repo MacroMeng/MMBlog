@@ -10,6 +10,7 @@ import type { DeepPartial, M3EConfig } from "./theme/types/site-config.ts";
 import { interwiki } from "./plugins/wikilinker.ts";
 import { linkDecorator } from "./plugins/link-decorator.ts";
 import { linkSummaryApi } from "./plugins/link-summary.ts";
+import { mdComponents } from "./plugins/md-components.ts";
 
 // VitePress site-level values. `sitemap.hostname` is the single source for the
 // absolute URL; the blog plugin receives the same value.
@@ -234,7 +235,7 @@ const m3eConfig = {
       "Cavalry",
       "CapCut",
       "Web",
-      "Affinity"
+      "Affinity",
     ],
     cta: {
       label: "认识我",
@@ -267,8 +268,8 @@ const m3eConfig = {
       handle: "@MacrosM",
       href: "https://space.bilibili.com/1720926015",
       icon: "videocam",
-      navIcon: "bilibili"
-    }
+      navIcon: "bilibili",
+    },
   ],
   home: {
     hero: {
@@ -368,6 +369,14 @@ const m3eConfig = {
       from: "🤫",
     },
   },
+  giscus: {
+    repo: "",
+    repoId: "",
+    category: "",
+    categoryId: "",
+    mapping: "pathname",
+    themeUrl: "/giscus-theme.css",
+  },
 } satisfies DeepPartial<M3EConfig>;
 
 const m3e = resolveM3EConfig(m3eConfig);
@@ -401,7 +410,7 @@ const blogOptions = {
   cover: true,
   postNav: true,
   feedLimit: 20,
-  pageSize: 9,
+  pageSize: 10,
   rssLink: true,
   labels: blogLabels,
 };
@@ -429,6 +438,7 @@ export default withBlog(
       config(md) {
         md.use(mathjax3);
         md.use(githubAlerts, githubAlertOptions);
+        md.use(mdComponents);
         md.use(interwiki);
         md.use(linkDecorator);
         wrapMarkdownTables(md);

@@ -13,11 +13,15 @@ import type {
   LinkSummaryIndex,
   LinkSummaryPayload,
 } from "../types/link-summary";
+// Registers the M3E loading indicator used for the social preview overlay.
+import "@m3e/web/loading-indicator";
 
 const LINK_SELECTOR =
   "a.m3e-link--external[data-link-preview], a.m3e-interwiki[data-link-preview]";
 const SHOW_DELAY = 140;
 const HIDE_DELAY = 120;
+const COARSE_POINTER_QUERY = "(hover: none), (pointer: coarse)";
+const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
 
 const { site } = useData();
 const route = useRoute();
@@ -34,6 +38,10 @@ let activeLink: HTMLElement | null = null;
 let showTimer: ReturnType<typeof setTimeout> | undefined;
 let hideTimer: ReturnType<typeof setTimeout> | undefined;
 let requestTicket = 0;
+// True while the card was opened by a touch tap, so it stays open until the
+// user taps elsewhere, the card itself or presses Escape.
+let touchOpened = false;
+let lastPointerType: string | null = null;
 
 const baseUrl = () => `${site.value.base ?? "/"}`.replace(/\/?$/, "/");
 
@@ -147,6 +155,7 @@ function dismiss() {
   clearHideTimer();
   requestTicket++;
   activeLink = null;
+  touchOpened = false;
   (panel.value as any)?.hide?.();
   status.value = "idle";
   summary.value = null;
@@ -154,7 +163,75 @@ function dismiss() {
   imageError.value = false;
 }
 
+function isCoarsePointer() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia(COARSE_POINTER_QUERY).matches
+  );
+}
+
+function isFinePointer() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia(FINE_POINTER_QUERY).matches
+  );
+}
+
+function isTouchDevice() {
+  return (
+    isCoarsePointer() ||
+    (typeof navigator !== "undefined" && navigator.maxTouchPoints > 0)
+  );
+}
+
+/**
+ * A click is a touch tap when the pointer type says so, or when the primary
+ * pointer is coarse. Touchscreen laptops with a fine pointer keep the desktop
+ * hover/click behaviour.
+ */
+function isTouchTap(event: MouseEvent) {
+  const pointerType = (event as PointerEvent).pointerType ?? lastPointerType;
+  if (pointerType === "touch") return true;
+  if (pointerType === "mouse" || pointerType === "pen") return false;
+  if (isCoarsePointer()) return true;
+  return isTouchDevice() && !isFinePointer();
+}
+
+function onPointerDown(event: PointerEvent) {
+  lastPointerType = event.pointerType;
+}
+
+/**
+ * Capture-phase document click handler. On touch a tap on a preview-decorated
+ * link opens the card and never navigates; tapping elsewhere closes an open
+ * touch-opened card. The panel's own controls (the "前往" button, the close
+ * button, the card body) are left untouched.
+ */
+function onDocumentClick(event: MouseEvent) {
+  if (!isTouchTap(event)) return;
+
+  const link = linkFromTarget(event.target);
+  if (link) {
+    event.preventDefault();
+    event.stopPropagation();
+    clearShowTimer();
+    clearHideTimer();
+    touchOpened = true;
+    void openFor(link);
+    return;
+  }
+
+  if (activeLink && status.value !== "idle") {
+    const target = event.target as Node | null;
+    if (!panel.value || !panel.value.contains(target)) {
+      touchOpened = false;
+      dismiss();
+    }
+  }
+}
+
 function onPointerOver(event: PointerEvent) {
+  if (event.pointerType === "touch") return;
   const link = linkFromTarget(event.target);
   if (!link) return;
   clearHideTimer();
@@ -167,6 +244,7 @@ function onPointerOver(event: PointerEvent) {
 }
 
 function onPointerOut(event: PointerEvent) {
+  if (event.pointerType === "touch") return;
   const link = linkFromTarget(event.target);
   if (!link) return;
   const related = event.relatedTarget as Node | null;
@@ -189,10 +267,24 @@ function onFocusIn(event: FocusEvent) {
 }
 
 function onFocusOut(event: FocusEvent) {
+  // A touch-opened card stays open until an explicit outside tap or Escape, so
+  // focus moving between the link and the card must not schedule a hide.
+  if (touchOpened) return;
   const link = linkFromTarget(event.target);
   if (!link) return;
   const related = event.relatedTarget as Node | null;
   if (related && panel.value?.contains(related)) return;
+  scheduleHide();
+}
+
+function onPanelPointerEnter() {
+  cancelHide();
+}
+
+function onPanelPointerLeave() {
+  // A touch-opened card must stay put until the user taps elsewhere or the
+  // card itself; pointerleave only drives the desktop hover behaviour.
+  if (touchOpened) return;
   scheduleHide();
 }
 
@@ -211,6 +303,7 @@ function onImageError() {
 function onPanelToggle(event: Event) {
   if ((event as any).newState === "closed" && activeLink) {
     activeLink = null;
+    touchOpened = false;
     status.value = "idle";
     summary.value = null;
     imageLoaded.value = false;
@@ -241,6 +334,8 @@ const displayUrl = computed(() => {
 onMounted(() => {
   document.addEventListener("pointerover", onPointerOver, { passive: true });
   document.addEventListener("pointerout", onPointerOut, { passive: true });
+  document.addEventListener("pointerdown", onPointerDown, { passive: true });
+  document.addEventListener("click", onDocumentClick, true);
   document.addEventListener("focusin", onFocusIn);
   document.addEventListener("focusout", onFocusOut);
   document.addEventListener("keydown", onKeydown);
@@ -249,6 +344,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener("pointerover", onPointerOver);
   document.removeEventListener("pointerout", onPointerOut);
+  document.removeEventListener("pointerdown", onPointerDown);
+  document.removeEventListener("click", onDocumentClick, true);
   document.removeEventListener("focusin", onFocusIn);
   document.removeEventListener("focusout", onFocusOut);
   document.removeEventListener("keydown", onKeydown);
@@ -270,8 +367,8 @@ watch(
     aria-label="链接摘要"
     scroll-strategy="hide"
     :anchor-offset="10"
-    @pointerenter="cancelHide"
-    @pointerleave="scheduleHide"
+    @pointerenter="onPanelPointerEnter"
+    @pointerleave="onPanelPointerLeave"
     @toggle="onPanelToggle"
   >
     <m3e-card
@@ -285,23 +382,24 @@ watch(
         class="m3e-link-preview__media"
         :aria-busy="!imageLoaded"
       >
-        <m3e-skeleton
-          class="m3e-link-preview__skeleton"
-          animation="wave"
-          shape="rounded"
-          :loaded="imageLoaded"
-        >
-          <img
-            class="m3e-link-preview__image"
-            :src="summary.image"
-            :alt="summary.imageAlt || `${summary.title} 的社交预览图`"
-            loading="lazy"
-            decoding="async"
-            referrerpolicy="no-referrer"
-            @load="onImageLoad"
-            @error="onImageError"
-          />
-        </m3e-skeleton>
+        <img
+          class="m3e-link-preview__image"
+          :src="summary.image"
+          :alt="summary.imageAlt || `${summary.title} 的社交预览图`"
+          loading="lazy"
+          decoding="async"
+          referrerpolicy="no-referrer"
+          @load="onImageLoad"
+          @error="onImageError"
+        />
+        <div v-if="!imageLoaded" class="m3e-link-preview__loading-wrap">
+          <m3e-loading-indicator
+            class="m3e-link-preview__loading"
+            variant="contained"
+            synchronized
+            aria-label="正在加载预览图"
+          ></m3e-loading-indicator>
+        </div>
       </div>
 
       <div slot="content" class="m3e-link-preview__body">
@@ -357,6 +455,16 @@ watch(
       </div>
 
       <div slot="actions" class="m3e-link-preview__actions">
+        <m3e-icon-button
+          class="m3e-link-preview__close"
+          variant="standard"
+          size="small"
+          aria-label="关闭链接摘要"
+          title="关闭"
+          @click="dismiss"
+        >
+          <m3e-icon name="close"></m3e-icon>
+        </m3e-icon-button>
         <span class="m3e-link-preview__url" :title="url">{{ displayUrl }}</span>
         <m3e-button
           class="m3e-link-preview__jump"
@@ -390,27 +498,22 @@ watch(
 
 .m3e-link-preview__card {
   inline-size: 100%;
-  /* One radius for the card, the media frame, the skeleton and the image. */
+  /* One radius for the card, the media frame, the image and the indicator. */
   --m3e-link-preview-shape: var(--md-sys-shape-corner-large);
   --m3e-card-shape: var(--m3e-link-preview-shape);
+  /* The card controls its own spacing; the preview card lays out its slots
+     with explicit Material measurement tokens below. */
+  --m3e-card-padding: 0;
 }
 
-.m3e-link-preview__media {
+.m3e-link-preview__media[slot="header"] {
   position: relative;
   aspect-ratio: 1.91 / 1;
   inline-size: 100%;
+  display: block;
   overflow: hidden;
   border-radius: var(--m3e-link-preview-shape);
   background: var(--md-sys-color-surface-container-high);
-}
-
-.m3e-link-preview__skeleton {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  --m3e-skeleton-color: var(--md-sys-color-surface-container-high);
-  --m3e-skeleton-accent-color: var(--md-sys-color-on-surface);
-  --m3e-skeleton-rounded-shape: var(--m3e-link-preview-shape);
 }
 
 .m3e-link-preview__image {
@@ -421,16 +524,36 @@ watch(
   border-radius: var(--m3e-link-preview-shape);
 }
 
-.m3e-link-preview__body {
+.m3e-link-preview__loading-wrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.m3e-link-preview__loading {
+  --m3e-loading-indicator-container-size: 44px;
+  --m3e-loading-indicator-container-shape: var(--m3e-link-preview-shape);
+  --m3e-loading-indicator-contained-container-color: var(
+    --md-sys-color-surface-container-highest
+  );
+  --m3e-loading-indicator-contained-active-indicator-color: var(
+    --md-sys-color-primary
+  );
+}
+
+.m3e-link-preview__body[slot="content"] {
   display: flex;
   flex-direction: column;
-  gap: var(--md-sys-measurement-space100);
+  gap: var(--md-sys-measurement-space75);
+  padding: var(--md-sys-measurement-space150) var(--md-sys-measurement-space200)
+    var(--md-sys-measurement-space100);
 }
 
 .m3e-link-preview__source {
   display: flex;
   align-items: center;
-  gap: var(--md-sys-measurement-space100);
+  gap: var(--md-sys-measurement-space75);
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-label-medium-font-size);
   line-height: var(--md-sys-typescale-label-medium-line-height);
@@ -480,19 +603,27 @@ watch(
   inline-size: 100%;
 }
 
-.m3e-link-preview__actions {
+.m3e-link-preview__actions[slot="actions"] {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: var(--md-sys-measurement-space100);
   inline-size: 100%;
+  padding: var(--md-sys-measurement-space75) var(--md-sys-measurement-space200)
+    var(--md-sys-measurement-space150);
+}
+
+.m3e-link-preview__close {
+  flex: none;
 }
 
 .m3e-link-preview__url {
   min-inline-size: 0;
+  flex: 1 1 auto;
   overflow: hidden;
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-label-small-font-size);
+  line-height: var(--md-sys-typescale-label-small-line-height);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

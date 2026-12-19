@@ -12,6 +12,7 @@
     "build": "pnpm run theme:fallback && pnpm run link:summary && vitepress build",
     "preview": "vitepress preview",
     "verify": "node scripts/verify.mjs",
+    "theme": "tsx scripts/generate-fallback-theme.mjs",
     "theme:fallback": "tsx scripts/generate-fallback-theme.mjs",
     "link:summary": "tsx scripts/generate-link-summary.ts",
     "format": "prettier --write \"docs/**/*.{md,vue,css,ts}\" \".vitepress/**/*.{ts,vue,css}\""

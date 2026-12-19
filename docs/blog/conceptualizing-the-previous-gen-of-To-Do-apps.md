@@ -4,14 +4,13 @@ description: I'M NOT A FXXKIN ORGANIZED PERSON. Idk what to do.
 blog:
   date: 2026-10-13 00:00
   summary: 回顾 Microsoft ToDo 的痛点，梳理一个适合 P 人与 ADHD 用户的轻量待办软件设计构想。
-  image: /covers/Simple.png
-  imageAlt: 待办事项与笔记构想的草稿插图
   author: meng
   tags: [Apps, Thinking, Moments]
   category: Moments
   scope: site
 license: CC-BY-4.0
 ---
+
 # 构思你的上一代适合鸽子的 ToDo 软件
 
 大概就是这样，我看到了一篇少数派文章：[App+1 | 我做了一个专为「P 人」和 ADHD 设计的精力管理 App](https://sspai.com/post/115400)
@@ -24,7 +23,7 @@ license: CC-BY-4.0
 
 Microsoft Todo 的痛点不算很多，但也不少了。
 
-- **分类何意味。** 包括「工作」「已计划」这些 *智能列表* 我只能看得懂几个。是否加入工作我更是没看懂。
+- **分类何意味。** 包括「工作」「已计划」这些 _智能列表_ 我只能看得懂几个。是否加入工作我更是没看懂。
 - **列表分类有点没用。** mstodo 的分类是 Categories 的互斥，要创建不互斥的 Tags 就必须到隔壁 Outlook 创建，而且它是邮件 / Todo 项通用的。而我需要的分类就是分明的，或者另一种方式来说，我其实根本不需要分类——徒增心智负担还要设定颜色啥啥的在我这种形式主义的人面前很容易浪费个把小时 Set up 这种东西。
 - **仪式感太强了。** 我用 Todo 本来也是想着记记作业什么的。但他仪式感太强我都懒得打开。
 - **有些过度设计。** 像「过期时间」和「提醒我」感觉就很像。

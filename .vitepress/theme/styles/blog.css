@@ -48,12 +48,28 @@ html.dark {
 }
 
 .vp-blog-list--grid {
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  /* Masonry: let each banner keep its natural aspect ratio and stagger
+     cards of different heights instead of forcing a uniform grid. */
+  display: block;
+  column-count: 3;
+  column-gap: var(--md-sys-measurement-space250);
+}
+
+@media (max-width: 1180px) {
+  .vp-blog-list--grid {
+    column-count: 2;
+  }
+}
+
+@media (max-width: 720px) {
+  .vp-blog-list--grid {
+    column-count: 1;
+  }
 }
 
 /* A single pinned card gets a featured, horizontal treatment. */
 .vp-blog-pinned .vp-blog-list--grid {
-  grid-template-columns: 1fr;
+  column-count: 1;
 }
 
 .vp-blog-pinned .vp-blog-card--with-image {
@@ -77,6 +93,8 @@ html.dark {
 }
 
 .vp-blog-card {
+  /* Masonry needs each card to stay on one column band. */
+  break-inside: avoid;
   border: 1px solid transparent;
   background: var(--vp-blog-card-bg);
   color: var(--md-sys-color-on-surface);
@@ -111,6 +129,13 @@ html.dark {
 }
 
 .vp-blog-card__image img {
+  /* Keep each banner's own aspect ratio instead of letterboxing it into a
+     forced 16:9 frame; the masonry list staggers the resulting heights. */
+  aspect-ratio: auto;
+  block-size: auto;
+  max-block-size: 460px;
+  object-fit: cover;
+  object-position: var(--vp-blog-image-position, center);
   transition: transform var(--md-sys-motion-spring-slow-spatial);
 }
 
@@ -185,16 +210,17 @@ html.dark {
 .vp-blog-byline__tags a {
   margin: var(--md-sys-measurement-space25) var(--md-sys-measurement-space75)
     var(--md-sys-measurement-space25) 0;
-  padding: 0 var(--md-sys-measurement-space125);
+  padding: 0 var(--md-sys-measurement-space100);
   border-radius: var(--md-sys-shape-corner-small);
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
   font-size: var(--md-sys-typescale-label-small-font-size);
   font-weight: var(--md-sys-typescale-label-small-font-weight);
-  line-height: 26px;
+  line-height: 28px;
   transition:
     background-color var(--md-sys-motion-spring-fast-effects),
-    border-radius var(--md-sys-motion-spring-fast-effects);
+    border-radius var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects);
 }
 
 .vp-blog-card__tags a:hover,
@@ -225,10 +251,10 @@ html.dark {
 /* Browse panel ----------------------------------------------------------- */
 
 .vp-blog-browse {
-  margin: var(--md-sys-measurement-space300) 0
+  margin: var(--md-sys-measurement-space400) 0
     var(--md-sys-measurement-space200);
   padding: 0 var(--md-sys-measurement-space200)
-    var(--md-sys-measurement-space100);
+    var(--md-sys-measurement-space150);
   border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: var(--md-sys-shape-corner-large);
   background: var(--vp-blog-browse-bg);
@@ -261,6 +287,34 @@ html.dark {
   background: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
   font-weight: var(--md-sys-typescale-emphasized-label-large-font-weight);
+}
+
+/* The sliding selected-tab mask. It is positioned by BlogBrowseAnimations
+   and glides with an M3E spatial spring whenever the active tab changes. */
+.vp-blog-tabs {
+  position: relative;
+}
+
+.vp-blog-tabs .m3e-blog-tab-mask {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: -1;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary-container);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    inset-inline-start var(--md-sys-motion-spring-fast-spatial),
+    inline-size var(--md-sys-motion-spring-fast-spatial),
+    block-size var(--md-sys-motion-spring-fast-spatial),
+    opacity var(--md-sys-motion-spring-fast-effects);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vp-blog-tabs .m3e-blog-tab-mask {
+    transition-duration: 0.01ms;
+  }
 }
 
 /* Counts are small text, so keep them on a full-contrast role instead of the
@@ -325,6 +379,24 @@ html.dark {
   border-radius: var(--md-sys-shape-corner-large);
   background: var(--md-sys-color-surface-container-high);
   box-shadow: var(--md-sys-elevation-level3);
+  /* Date drop-down open/close animation, driven by BlogBrowseAnimations. */
+  transform: scale(0.96);
+  transform-origin: inline-start block-start;
+  opacity: 0;
+  transition:
+    transform var(--md-sys-motion-spring-fast-spatial),
+    opacity var(--md-sys-motion-spring-fast-effects);
+}
+
+.vp-blog-menu__panel.m3e-is-open {
+  transform: none;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vp-blog-menu__panel {
+    transition-duration: 0.01ms;
+  }
 }
 
 .vp-blog .vp-blog-menu__panel a {
@@ -342,6 +414,14 @@ html.dark {
   gap: var(--md-sys-measurement-space100);
   margin: var(--md-sys-measurement-space400) 0
     var(--md-sys-measurement-space100);
+  justify-content: center;
+}
+
+/* The paginator component replaces the plugin's plain links; keep the slot
+   centred and let the component own its typography. */
+.vp-blog-pagination m3e-paginator {
+  inline-size: 100%;
+  justify-content: center;
 }
 
 .vp-blog-pagination a,
@@ -689,10 +769,6 @@ dialog.vp-blog-subscribe .vp-blog-subscribe__links a {
 
 @media (max-width: 720px) {
   .vp-blog-post-nav {
-    grid-template-columns: 1fr;
-  }
-
-  .vp-blog-list--grid {
     grid-template-columns: 1fr;
   }
 

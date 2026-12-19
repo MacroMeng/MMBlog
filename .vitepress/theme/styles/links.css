@@ -16,7 +16,9 @@
 .vp-doc a.m3e-interwiki {
   position: relative;
   display: inline-flex;
-  align-items: center;
+  /* Align the Material Symbols glyph and the underlined text on the same
+     baseline; `center` would float the glyph above the underline. */
+  align-items: baseline;
   gap: 0.16em;
   margin-inline: -0.2em;
   padding-inline: 0.2em;
@@ -28,7 +30,7 @@
     var(--md-sys-color-primary) 42%,
     transparent
   );
-  text-underline-offset: 0.18em;
+  text-underline-offset: 0.16em;
   isolation: isolate;
   transition: text-decoration-color var(--md-sys-motion-spring-fast-effects);
 }
@@ -40,9 +42,13 @@
 .vp-doc a.m3e-interwiki::before {
   content: "menu_book";
   font-family: "Material Symbols Outlined";
-  font-size: 1.05em;
+  font-size: 1em;
   font-weight: 400;
+  /* Keep the glyph's line box tight so its baseline matches the text
+     baseline the flex container aligns to; never underline the glyph. */
   line-height: 1;
+  vertical-align: baseline;
+  text-decoration: none;
   font-variation-settings:
     "FILL" 0,
     "wght" 400,

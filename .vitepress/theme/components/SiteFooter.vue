@@ -31,10 +31,8 @@ const copyright = computed(() =>
   <footer class="site-footer">
     <div class="site-footer__inner">
       <div class="site-footer__brand">
-        <m3e-button
+        <a
           class="site-footer__logo"
-          variant="text"
-          size="small"
           :href="resolveHref('/')"
           aria-label="返回首页"
         >
@@ -47,7 +45,7 @@ const copyright = computed(() =>
             </span>
             <span>{{ brandName }}</span>
           </span>
-        </m3e-button>
+        </a>
         <p class="site-footer__description">{{ brandDescription }}</p>
       </div>
 
@@ -108,12 +106,30 @@ const copyright = computed(() =>
 }
 
 .site-footer__logo {
-  --m3e-text-button-label-text-color: var(--md-sys-color-on-surface);
-  --m3e-text-button-icon-color: var(--md-sys-color-on-primary-container);
+  display: inline-flex;
+  align-items: center;
   align-self: start;
-  /* Compensate the text button's 20px leading inset so the avatar lines up
-     with the description and rule edge. */
-  margin-inline-start: calc(-1 * var(--md-sys-measurement-space250));
+  min-block-size: 40px;
+  /* Keep the avatar on the same inline start as the description and rule
+     edge; only the inline end carries the touch-target/hover inset. */
+  padding: var(--md-sys-measurement-space75) var(--md-sys-measurement-space100)
+    var(--md-sys-measurement-space75) 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-on-surface);
+  text-decoration: none;
+  transition:
+    background-color var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects);
+}
+
+.site-footer__logo:hover {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
+  color: var(--md-sys-color-primary);
+}
+
+.site-footer__logo:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
 }
 
 .site-footer__logo-label {

@@ -1,69 +1,7 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { useRoute } from "vitepress";
+import { useReadingProgress } from "../composables/useReadingProgress";
 
-const route = useRoute();
-const progress = ref(0);
-let target = 0;
-let displayed = 0;
-let frame: number | undefined;
-
-function readTarget(): number {
-  const root = document.documentElement;
-  const max = Math.max(0, root.scrollHeight - window.innerHeight);
-  return max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) * 100 : 0;
-}
-
-function snapTo(value: number) {
-  target = value;
-  displayed = value;
-  progress.value = Math.round(value * 10) / 10;
-}
-
-function tick() {
-  const delta = target - displayed;
-  if (Math.abs(delta) < 0.05) {
-    snapTo(target);
-    frame = undefined;
-    return;
-  }
-  // Ease toward the scroll target so the header bar glides instead of
-  // stepping with every scroll event.
-  displayed += delta * 0.18;
-  progress.value = Math.round(displayed * 10) / 10;
-  frame = window.requestAnimationFrame(tick);
-}
-
-function scheduleMeasure() {
-  target = readTarget();
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    if (frame !== undefined) window.cancelAnimationFrame(frame);
-    frame = undefined;
-    snapTo(target);
-    return;
-  }
-  if (frame === undefined) frame = window.requestAnimationFrame(tick);
-}
-
-onMounted(() => {
-  snapTo(readTarget());
-  window.addEventListener("scroll", scheduleMeasure, { passive: true });
-  window.addEventListener("resize", scheduleMeasure);
-});
-
-onBeforeUnmount(() => {
-  if (frame !== undefined) window.cancelAnimationFrame(frame);
-  window.removeEventListener("scroll", scheduleMeasure);
-  window.removeEventListener("resize", scheduleMeasure);
-});
-
-watch(
-  () => route.path,
-  async () => {
-    await nextTick();
-    scheduleMeasure();
-  },
-);
+const { progress } = useReadingProgress();
 </script>
 
 <template>

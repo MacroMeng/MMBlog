@@ -1,17 +1,7 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { useReadingProgress } from "../composables/useReadingProgress";
 
-const visible = ref(false);
-let frame: number | undefined;
-
-function update() {
-  frame = undefined;
-  visible.value = window.scrollY > 320;
-}
-
-function scheduleUpdate() {
-  if (frame === undefined) frame = window.requestAnimationFrame(update);
-}
+const { progress, visible } = useReadingProgress();
 
 function backToTop() {
   const reduceMotion = window.matchMedia(
@@ -23,32 +13,30 @@ function backToTop() {
     behavior: reduceMotion ? "auto" : "smooth",
   });
 }
-
-onMounted(() => {
-  update();
-  window.addEventListener("scroll", scheduleUpdate, { passive: true });
-  window.addEventListener("resize", scheduleUpdate);
-});
-
-onBeforeUnmount(() => {
-  if (frame !== undefined) window.cancelAnimationFrame(frame);
-  window.removeEventListener("scroll", scheduleUpdate);
-  window.removeEventListener("resize", scheduleUpdate);
-});
 </script>
 
 <template>
   <div class="m3e-back-to-top" :class="{ 'm3e-back-to-top--visible': visible }">
-    <m3e-fab
-      class="m3e-back-to-top__fab"
-      variant="primary"
+    <!-- Wavy circular reading-progress ring, rendered as the button outline. -->
+    <m3e-circular-progress-indicator
+      class="m3e-back-to-top__ring"
+      variant="wavy"
+      :value="progress"
+      :max="100"
+      aria-hidden="true"
+    ></m3e-circular-progress-indicator>
+
+    <m3e-icon-button
+      class="m3e-back-to-top__button"
+      variant="filled"
       size="small"
+      shape="rounded"
       aria-label="回到顶部"
       title="回到顶部"
       @click="backToTop"
     >
-      <m3e-icon name="arrow_upward"></m3e-icon>
-    </m3e-fab>
+      <m3e-icon name="arrow_upward" aria-hidden="true"></m3e-icon>
+    </m3e-icon-button>
   </div>
 </template>
 
@@ -58,6 +46,10 @@ onBeforeUnmount(() => {
   inset-inline-end: max(20px, calc((100vw - 1232px) / 2));
   inset-block-end: max(24px, env(safe-area-inset-bottom, 0px));
   z-index: 55;
+  block-size: 64px;
+  inline-size: 64px;
+  display: grid;
+  place-items: center;
   opacity: 0;
   pointer-events: none;
   transform: translateY(12px) scale(0.92);
@@ -70,6 +62,26 @@ onBeforeUnmount(() => {
   opacity: 1;
   pointer-events: auto;
   transform: none;
+}
+
+/* The wavy ring is the outer decoration; it sits behind the button so the
+   arrow icon stays readable and never gets covered. */
+.m3e-back-to-top__ring {
+  position: absolute;
+  inset: 0;
+  --m3e-circular-wavy-progress-indicator-diameter: 64px;
+  --m3e-circular-progress-indicator-thickness: 4px;
+  --m3e-progress-indicator-color: var(--md-sys-color-primary);
+  --m3e-progress-indicator-track-color: var(
+    --md-sys-color-surface-container-highest
+  );
+}
+
+.m3e-back-to-top__button {
+  position: relative;
+  z-index: 1;
+  /* Small (40px) sits inside the 64px ring with clearance on every side. */
+  --m3e-icon-button-icon-size: 22px;
 }
 
 @media (max-width: 767px) {

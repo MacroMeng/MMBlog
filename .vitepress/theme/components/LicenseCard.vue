@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { useData } from "vitepress";
+import { useData, withBase } from "vitepress";
 
 interface LicenseInfo {
   name: string;
   short: string;
   url: string;
   icon: string;
+  /** Creative Commons mark, shown beside the Material icon for CC licenses. */
+  ccIcons: string[];
 }
 
 const licenses: Record<string, LicenseInfo> = {
@@ -15,36 +17,42 @@ const licenses: Record<string, LicenseInfo> = {
     short: "CC BY 4.0",
     url: "https://creativecommons.org/licenses/by/4.0/",
     icon: "copyright",
+    ccIcons: ["cc", "by"],
   },
   "CC-BY-SA-4.0": {
     name: "Creative Commons Attribution-ShareAlike 4.0 International",
     short: "CC BY-SA 4.0",
     url: "https://creativecommons.org/licenses/by-sa/4.0/",
     icon: "copyright",
+    ccIcons: ["cc", "by", "sa"],
   },
   "CC-BY-NC-4.0": {
     name: "Creative Commons Attribution-NonCommercial 4.0 International",
     short: "CC BY-NC 4.0",
     url: "https://creativecommons.org/licenses/by-nc/4.0/",
     icon: "copyright",
+    ccIcons: ["cc", "by", "nc"],
   },
   "CC0-1.0": {
     name: "Creative Commons Zero 1.0 Universal",
     short: "CC0 1.0",
     url: "https://creativecommons.org/publicdomain/zero/1.0/",
     icon: "public",
+    ccIcons: ["zero"],
   },
   MIT: {
     name: "MIT License",
     short: "MIT",
     url: "https://opensource.org/license/mit",
     icon: "code",
+    ccIcons: [],
   },
   "All-Rights-Reserved": {
     name: "All rights reserved",
     short: "保留所有权利",
     url: "",
     icon: "lock",
+    ccIcons: [],
   },
 };
 
@@ -70,8 +78,13 @@ const info = computed<LicenseInfo | null>(() => {
         ? frontmatter.value.licenseUrl
         : "",
     icon: "description",
+    ccIcons: [],
   };
 });
+
+function ccIconSrc(name: string) {
+  return withBase(`/licenses/${name}.svg`);
+}
 </script>
 
 <template>
@@ -82,9 +95,24 @@ const info = computed<LicenseInfo | null>(() => {
     aria-labelledby="license-card-title"
   >
     <div class="license-card__inner">
-      <span class="license-card__icon" aria-hidden="true">
-        <m3e-icon :name="info.icon" filled></m3e-icon>
-      </span>
+      <div class="license-card__icons" aria-hidden="true">
+        <template v-if="info.ccIcons.length">
+          <img
+            v-for="icon in info.ccIcons"
+            :key="icon"
+            class="license-card__cc-icon"
+            :src="ccIconSrc(icon)"
+            :alt="`Creative Commons ${icon} 图标`"
+            width="24"
+            height="24"
+            loading="lazy"
+            decoding="async"
+          />
+        </template>
+        <span v-else class="license-card__icon">
+          <m3e-icon :name="info.icon" filled></m3e-icon>
+        </span>
+      </div>
 
       <div class="license-card__body">
         <p id="license-card-title" class="license-card__eyebrow">许可协议</p>
@@ -127,8 +155,26 @@ const info = computed<LicenseInfo | null>(() => {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--md-sys-measurement-space200);
-  padding: var(--md-sys-measurement-space250);
+  gap: var(--md-sys-measurement-space150);
+  padding: var(--md-sys-measurement-space200);
+}
+
+.license-card__icons {
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-measurement-space75);
+  inline-size: 48px;
+  block-size: 48px;
+  justify-content: center;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.license-card__cc-icon {
+  display: block;
+  inline-size: 24px;
+  block-size: 24px;
 }
 
 .license-card__icon {

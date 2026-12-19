@@ -150,6 +150,17 @@ export const defaultM3EConfig: M3EConfig = {
       from: "M33E",
     },
   },
+  giscus: {
+    // Left empty by default so the widget renders nothing. Fill in
+    // repo / repoId / category / categoryId in `.vitepress/config.ts` to
+    // enable comments on blog posts.
+    repo: "",
+    repoId: "",
+    category: "",
+    categoryId: "",
+    mapping: "pathname",
+    themeUrl: "/giscus-theme.css",
+  },
 };
 
 function isObject(value: unknown): value is Record<string, unknown> {

@@ -114,6 +114,29 @@ export interface OneLinerConfig {
   fallback: OneLinerQuote;
 }
 
+export type GiscusMapping =
+  | "pathname"
+  | "url"
+  | "title"
+  | "og:title"
+  | "specific"
+  | "number";
+
+export interface GiscusConfig {
+  /** GitHub repository that hosts the Discussions, e.g. `owner/repo`. */
+  repo: string;
+  /** Repository id from the GitHub GraphQL API. */
+  repoId: string;
+  /** Discussion category name, e.g. `Announcements`. */
+  category: string;
+  /** Discussion category id from the GitHub GraphQL API. */
+  categoryId: string;
+  /** How the embedding page maps to a Discussion. */
+  mapping: GiscusMapping;
+  /** URL of the generated Giscus theme CSS, served from the site root. */
+  themeUrl: string;
+}
+
 export interface M3EConfig {
   authors: Record<string, AuthorConfig | string>;
   profile: ProfileConfig;
@@ -121,6 +144,7 @@ export interface M3EConfig {
   home: HomeConfig;
   footer: FooterConfig;
   oneLiner: OneLinerConfig;
+  giscus: GiscusConfig;
 }
 
 export type DeepPartial<T> = {

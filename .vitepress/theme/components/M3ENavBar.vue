@@ -81,10 +81,9 @@ function toggleAppearance() {
 <template>
   <header class="m3e-site-header">
     <m3e-app-bar class="m3e-topbar">
-      <m3e-button
+      <a
         slot="leading"
         class="m3e-topbar__brand"
-        variant="text"
         :href="resolveHref('/')"
         :aria-label="`${brandName}，返回首页`"
       >
@@ -94,7 +93,7 @@ function toggleAppearance() {
           </m3e-avatar>
           <span>{{ brandName }}</span>
         </span>
-      </m3e-button>
+      </a>
 
       <div slot="trailing" class="m3e-topbar__actions">
         <m3e-tabs
@@ -192,6 +191,29 @@ function toggleAppearance() {
   position: relative;
   border-block-end: 1px solid var(--md-sys-color-outline-variant);
   backdrop-filter: blur(18px) saturate(150%);
+}
+
+.m3e-topbar__brand {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 40px;
+  padding: var(--md-sys-measurement-space100) var(--md-sys-measurement-space150);
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-on-surface);
+  text-decoration: none;
+  transition:
+    background-color var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects);
+}
+
+.m3e-topbar__brand:hover {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
+  color: var(--md-sys-color-primary);
+}
+
+.m3e-topbar__brand:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
 }
 
 .m3e-topbar__brand-label {
