@@ -84,12 +84,14 @@ export const defaultM3EConfig: M3EConfig = {
           value: "{postCount}",
           label: "篇公开笔记",
           tone: "primary",
+          shape: "sunny",
         },
         {
           icon: "interests",
           value: "M3E",
           label: "Material 3 Expressive",
           tone: "tertiary",
+          shape: "arch",
         },
         {
           icon: "rss_feed",
@@ -97,6 +99,7 @@ export const defaultM3EConfig: M3EConfig = {
           label: "订阅全部文章",
           href: "/blog/feed.xml",
           tone: "surface",
+          shape: "bun",
         },
       ],
     },

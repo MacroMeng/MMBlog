@@ -9,20 +9,36 @@ import "@fontsource-variable/noto-sans-sc";
 // Material Symbols (outlined) — the Material icon library.
 import "material-symbols/outlined.css";
 
-// Plugin base styles first; our M3E skin overrides its CSS variables and classes.
+// Official M3E Web Components. Only the modules used by the site are imported.
+import "@m3e/web/theme";
+import "@m3e/web/icon";
+import "@m3e/web/button";
+import "@m3e/web/icon-button";
+import "@m3e/web/card";
+import "@m3e/web/avatar";
+import "@m3e/web/chips";
+import "@m3e/web/divider";
+import "@m3e/web/app-bar";
+import "@m3e/web/nav-bar";
+import "@m3e/web/tabs";
+import "@m3e/web/shape";
+
+// Plugin base styles first; our M3E bridge remaps VitePress / blog-plugin CSS
+// variables to the Material roles published by m3e-theme.
 import "@binarynoir/vitepress-blog/style.css";
-import "./styles/tokens.css";
+import "./styles/foundations.css";
 import "./styles/theme.css";
 import "./styles/blog.css";
 
 import Layout from "./Layout.vue";
 import LicenseCard from "./components/LicenseCard.vue";
-import M3Button from "./components/M3Button.vue";
 import OneLiner from "./components/OneLiner.vue";
 import PostCard from "./components/PostCard.vue";
 import ProfileCard from "./components/ProfileCard.vue";
 import SiteFooter from "./components/SiteFooter.vue";
 import SocialLinks from "./components/SocialLinks.vue";
+import { ensureM3ETheme } from "./utils/ensureM3ETheme";
+import { installM3ERouter } from "./utils/installM3ERouter";
 
 const mathElements = new Set([
   "math",
@@ -61,6 +77,8 @@ const mathElements = new Set([
 
 const isMathElement = (tag: string) =>
   tag.startsWith("mjx-") || mathElements.has(tag);
+const isCustomElement = (tag: string) =>
+  tag.startsWith("m3e-") || isMathElement(tag);
 
 export default {
   extends: DefaultTheme,
@@ -70,8 +88,9 @@ export default {
     // plus the feed subscribe dialog, for plugin-generated blog pages.
     useBlog();
   },
-  enhanceApp({ app }) {
-    app.component("M3Button", M3Button);
+  enhanceApp({ app, router }) {
+    ensureM3ETheme();
+    if (typeof document !== "undefined") installM3ERouter(router);
     app.component("PostCard", PostCard);
     app.component("ProfileCard", ProfileCard);
     app.component("SocialLinks", SocialLinks);
@@ -79,7 +98,7 @@ export default {
     app.component("SiteFooter", SiteFooter);
     app.component("OneLiner", OneLiner);
 
-    // Belt and braces for any MathJax element emitted at runtime.
-    app.config.compilerOptions.isCustomElement = isMathElement;
+    // Belt and braces for any MathJax or m3e element emitted at runtime.
+    app.config.compilerOptions.isCustomElement = isCustomElement;
   },
 } satisfies Theme;

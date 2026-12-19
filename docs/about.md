@@ -16,7 +16,7 @@ description: 关于 Meng，以及这个用 VitePress 和 Material 3 Expressive �
     </p>
     <p class="about-lede">
       我相信好的界面不是“加一点动效”，而是让信息、形状、颜色和节奏一起工作。
-      这里的所有组件都按 Material 3 Expressive 的 token 体系实现。
+      这里的界面控件来自 <code>@m3e/web</code>，颜色由 <code>m3e-theme</code> 根据种子色动态派生。
     </p>
   </div>
 
@@ -28,9 +28,10 @@ description: 关于 Meng，以及这个用 VitePress 和 Material 3 Expressive �
 ## 这个站是怎么搭的
 
 - **框架**：VitePress 2 + Vue 3 + TypeScript。
+- **组件与取色**：`@m3e/web` 的 Material 3 Expressive Web Components；`m3e-theme` 从种子色 `#6750A4` 生成 Tonal Spot 配色。
 - **博客数据**：`@binarynoir/vitepress-blog` 负责 frontmatter、列表、RSS、byline 与上下篇。
 - **首页**：自定义 `m3e-home` 布局，用 `createContentLoader` 读取同一套 frontmatter。
-- **视觉**：Material 3 Expressive token（色彩、形状、排版、spring motion），种子色为 Material 蓝紫 `#6750A4`。
+- **回归检查**：`pnpm verify` 检查构建产物里的 m3e 组件、主题接入和旧取色管线是否已移除。
 - **字体**：Google Sans Flex Variable 与 Noto Sans SC，Fontsource 自托管。
 - **数学**：`markdown-it-mathjax3` 渲染行内与块级公式。
 

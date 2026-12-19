@@ -4,13 +4,15 @@
 >
 > 本项目含有**大量未经审查的 AI 生成代码。**
 
-一个基于 VitePress 2 的博客：带有 Material 3 Expressive 视觉层，博客列表、RSS 与 SEO 由插件生成，自定义首页通过 `createContentLoader` 读取同一份 frontmatter。
+一个基于 VitePress 2 的博客：界面层换用官方 `@m3e/web` Web Components，由 `m3e-theme` 从单个种子色生成 Material 3 Expressive 配色。博客列表、RSS 与 SEO 由插件生成，自定义首页通过 `createContentLoader` 读取同一份 frontmatter。
 
 ## 技术栈
 
 - VitePress `2.0.0-alpha.21`、Vue 3、TypeScript、pnpm、Node 22+
 - `@binarynoir/vitepress-blog`：文章识别、博客索引、筛选、作者信息、文章导航、RSS、Open Graph / Twitter 卡片
-- `verve-tokens` + Material Color Utilities：M3 Expressive token 层（Tonal Spot 配色）
+- `@m3e/web@2.14.1`：Material 3 Expressive Web Components（按钮、卡片、头像、Chip、App Bar、底部导航、主题与图标）
+- `m3e-theme`：运行时从种子色 `#6750A4` 派生 Material 角色，Tonal Spot、标准对比度、Expressive 动效
+- `@material/material-color-utilities` + `tsx`：构建前生成首屏/无 JS 的零优先级兜底色板（不是第二套运行时配色）
 - Fontsource：Google Sans Flex Variable + Noto Sans SC Variable（不使用 Inter）
 - `material-symbols`：Material 图标字体
 - `markdown-it-mathjax3@4`（VitePress 2 的 peer 依赖范围）用于 LaTeX
@@ -168,18 +170,18 @@ git --version
    # licenseUrl: https://example.com/license
    ```
 
-10. 如果不想使用默认的 Material 蓝紫色，修改主题种子色：
+10. 如果不想使用默认的 Material 蓝紫色，修改 `.vitepress/theme/config/material-theme.ts` 中的 `m3eTheme`：
 
-    ```js
-    // scripts/generate-theme.mjs
-    const seed = "#6750A4";
+    ```ts
+    const m3eTheme = {
+      color: "#6750A4",
+      variant: "tonal-spot",
+      contrast: "standard",
+      motion: "expressive",
+    } as const;
     ```
 
-    然后重新生成 tokens：
-
-    ```bash
-    pnpm theme
-    ```
+    配色由 `m3e-theme` 在浏览器中派生。`pnpm dev` / `pnpm build` 会先运行 `pnpm theme:fallback`，用同一组 Material Color Utilities 预计算首屏兜底色板（`fallback-colors.css`）；单独执行 `pnpm theme:fallback` 也可以刷新它。
 
 11. 启动开发服务器：
 
@@ -265,17 +267,17 @@ git --version
 
 ### 第四部分 — 常见问题
 
-| 现象                                             | 处理方式                                                                                                   |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| 部署后 CSS、图片或字体 404                       | `base` 与仓库路径不一致。设置 `VP_BASE=/repo/` 或修改 `base`。                                             |
-| 首页正常，但文章链接 404                         | 检查 `siteUrl` 和 `base`；`siteUrl` 是源地址，`base` 包含仓库路径。                                        |
-| Feed 或 OG 图片地址指向了错误的主机              | 修改 `siteUrl` 后重新构建。                                                                                |
-| Actions 中 `pnpm install --frozen-lockfile` 失败 | 本地修改依赖后执行 `pnpm install`，提交 `pnpm-lock.yaml` 并推送。                                          |
-| 部署任务因权限失败                               | 将 Pages 的 Source 设为 **GitHub Actions**，并保留 workflow 中的 `pages: write` / `id-token: write` 权限。 |
-| 关于页出现在博客列表中                           | 删除它的 `blog:` frontmatter 字段。                                                                        |
-| 首页文章卡片作者显示错误                         | 检查文章 `author` 字段是否匹配 `m3eConfig.authors`，或直接使用显示名称/对象。                              |
-| 修改主题后没有生效                               | 执行 `pnpm theme`，然后重启 `pnpm dev`；`tokens.css` 是生成文件。                                          |
-| 只显示 VitePress 默认主题                        | 确认新仓库复制了 `.vitepress/theme/`，而不是只复制了 `docs/`。                                             |
+| 现象                                             | 处理方式                                                                                                                     |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| 部署后 CSS、图片或字体 404                       | `base` 与仓库路径不一致。设置 `VP_BASE=/repo/` 或修改 `base`。                                                               |
+| 首页正常，但文章链接 404                         | 检查 `siteUrl` 和 `base`；`siteUrl` 是源地址，`base` 包含仓库路径。                                                          |
+| Feed 或 OG 图片地址指向了错误的主机              | 修改 `siteUrl` 后重新构建。                                                                                                  |
+| Actions 中 `pnpm install --frozen-lockfile` 失败 | 本地修改依赖后执行 `pnpm install`，提交 `pnpm-lock.yaml` 并推送。                                                            |
+| 部署任务因权限失败                               | 将 Pages 的 Source 设为 **GitHub Actions**，并保留 workflow 中的 `pages: write` / `id-token: write` 权限。                   |
+| 关于页出现在博客列表中                           | 删除它的 `blog:` frontmatter 字段。                                                                                          |
+| 首页文章卡片作者显示错误                         | 检查文章 `author` 字段是否匹配 `m3eConfig.authors`，或直接使用显示名称/对象。                                                |
+| 修改主题后没有生效                               | 修改 `.vitepress/config.ts` 的 `m3eTheme` 后重启 `pnpm dev`；若仍异常，检查 `m3e-theme#app-theme` 是否直接位于 `<body>` 下。 |
+| 只显示 VitePress 默认主题                        | 确认新仓库复制了 `.vitepress/theme/`，而不是只复制了 `docs/`。                                                               |
 
 ### 第五部分 — 与模板保持同步
 
@@ -300,7 +302,7 @@ git merge template/main --allow-unrelated-histories
 - [ ] 替换 `docs/about.md`
 - [ ] 替换 `docs/public/avatar.svg`、`favicon.svg`、`covers/` 和 `one-liners.json`
 - [ ] 更新 `themeConfig.nav`
-- [ ] 选择主题种子色并执行 `pnpm theme`
+- [ ] 在 `.vitepress/config.ts` 中选择 `m3eTheme.color` / `variant`
 - [ ] 添加项目许可证
 - [ ] 使用 GitHub Actions 启用 Pages
 - [ ] 执行 `pnpm build` 和 `pnpm verify`
@@ -329,7 +331,8 @@ M33EBlog/
 │     ├─ Layout.vue                    # m3e-home 切换 + LicenseCard/SiteFooter 插槽
 │     ├─ layouts/M3EHome.vue           # hero + 一言 + 文章流 + about 卡片
 │     ├─ components/
-│     │  ├─ M3Button.vue
+│     │  ├─ M3ENavBar.vue              # m3e-app-bar + 桌面导航 + m3e-nav-bar 移动底部导航
+│     │  ├─ ThemeSync.vue              # VitePress isDark ↔ m3e-theme scheme
 │     │  ├─ PostCard.vue
 │     │  ├─ ProfileCard.vue
 │     │  ├─ SocialLinks.vue
@@ -339,7 +342,8 @@ M33EBlog/
 │     ├─ composables/
 │     │  └─ useM3EConfig.ts            # 读取 themeConfig.m3e 并合并默认值
 │     ├─ config/
-│     │  └─ defaults.ts                # 默认内容 + 深度合并
+│     │  ├─ defaults.ts                # 默认内容 + 深度合并
+│     │  └─ material-theme.ts          # seed / variant / contrast 的唯一真源
 │     ├─ data/
 │     │  └─ homePosts.data.ts          # createContentLoader('blog/**/*.md')
 │     ├─ types/
@@ -347,15 +351,18 @@ M33EBlog/
 │     │  └─ site-config.ts             # M3EConfig + DeepPartial
 │     ├─ utils/
 │     │  ├─ date.ts
+│     │  ├─ ensureM3ETheme.ts          # dev 下补建 body 级 m3e-theme
+│     │  ├─ installM3ERouter.ts        # m3e 链接走 VitePress SPA 路由
 │     │  └─ url.ts                     # 感知 base 的 resolveHref/resolveAsset
 │     └─ styles/
-│        ├─ tokens.css                 # 生成文件，不要手动编辑
-│        ├─ theme.css                  # M3 ↔ VitePress 桥接、排版、导航
+│        ├─ foundations.css            # 非颜色 token 与未升级元素的兜底
+│        ├─ fallback-colors.css        # 生成的零优先级亮/暗角色兜底
+│        ├─ theme.css                  # Material 角色 ↔ VitePress 变量桥接、排版
 │        └─ blog.css                   # 插件 CSS 变量/类名皮肤
 ├─ .github/workflows/
 │  └─ deploy.yml                       # GitHub Pages 部署
 ├─ scripts/
-│  ├─ generate-theme.mjs               # seed #6750A4 → tokens.css
+│  ├─ generate-fallback-theme.mjs      # seed → fallback-colors.css
 │  └─ verify.mjs                       # 构建后冒烟检查
 ├─ package.json
 └─ pnpm-lock.yaml
@@ -387,11 +394,15 @@ createContentLoader("blog/**/*.md", { transform });
 
 它会规范化 `title`、`date`、`summary`、`image`、`author`、`tags`、`category` 和 `pinned`，字段名与插件读取的一致。作者 key 在渲染时由 `PostCard` 通过 `m3e.authors` 解析，因此首页文章流和插件卡片都会显示配置中的作者名。首页使用的图片应写成 public 路径（`/covers/foo.svg`）或绝对 URL：插件可以复制相对路径的 frontmatter 图片，但自定义 loader 在构建时无法得知 Vite 生成的哈希文件名。
 
-### 4. 直接复用默认导航栏
+### 4. m3e 负责导航外观，VitePress 保留搜索索引
 
-自定义首页仍然需要真实的 VitePress 导航栏，包括移动端全屏菜单、溢出菜单、搜索和外观切换。`Layout.vue` 复用内部的 `VPNav` 组件，其他页面使用完整的默认 `DefaultTheme.Layout`。没有重写任何导航逻辑。CSS 只映射导航栏的表面色、高度、背景模糊变量，并调整视觉状态。
+`M3ENavBar.vue` 用 `m3e-app-bar` 搭建顶栏：桌面端是 `m3e-tabs` + `m3e-tab` 导航，`change` 事件通过 VitePress router 切换页面；窄屏（低于 768px）切换为 `m3e-nav-bar` + `m3e-nav-item` 底部导航；外观切换使用 `m3e-icon-button`，应用图标使用 `m3e-avatar`。
 
-**风险 / 假设：** 引入 `vitepress/dist/client/theme-default/components/VPNav.vue` 属于内部路径。VitePress 版本在 `package.json` 中固定；升级 VitePress 时需要重新检查该引入。
+搜索、快捷键和翻译仍然来自 VitePress 的 local search。顶栏搜索按钮调用隐藏的原生 `VPNavBarSearchButton`；首页单独挂载一个视觉隐藏的 `VPNavBarSearch`，因此 `Ctrl/Cmd+K` 与 `/` 在首页同样可用。默认 `VPNav` 只在非首页的 `DefaultTheme.Layout` 中保留并视觉隐藏，搜索对话框仍通过 Teleport 显示。
+
+**风险 / 假设：** 对 `VPNavBarSearchButton` 和 `VPNavBarSearch.vue` 的引用属于 VitePress 内部路径。VitePress 版本在 `package.json` 中固定；升级 VitePress 时需要重新检查这两项。
+
+`Layout.vue` 还负责把 `VPLocalNav` 的粘性偏移放到 64px M3E 顶栏下方，并为移动端固定底部导航预留 80px 的页脚净空。
 
 ### 5. 许可证卡片使用 `doc-after`，而不是 `doc-footer-before`
 
@@ -409,12 +420,14 @@ createContentLoader("blog/**/*.md", { transform });
 
 ## Material 3 Expressive 说明
 
-- 配色：种子色 `#6750A4`（Material 蓝紫色），由 Material Color Utilities 通过 `verve-tokens` 生成，使用 **Tonal Spot** 方案。它比早期的 expressive 方案彩度更低；secondary/tertiary 角色是柔和的紫色/粉色，而不是绿色。
-- 所有组件颜色使用 `--md-sys-color-*`；圆角使用 `--md-sys-shape-corner-*`；间距使用生成的 `--md-sys-spacing-*` 比例（`space100 = 8dp`，并包含 2/4/6/10 与 12/20 的嵌套步进）。
-- 动效使用 `--md-sys-motion-*` token。形状变形使用 **effects** 弹簧（`damping 1.0`，无回弹），因为圆角插值低于零时会被钳制成直角；空间弹簧仍用于 transform。别名为 `--m3e-shape-morph-duration` / `--m3e-shape-morph-easing`。
-- 卡片基础圆角为 12dp（`medium`），首页特色卡片使用 expressive 的 20dp；按钮触控目标为 40/48/56px，默认全圆角，按下时变为 8/12/16dp。
-- 图标使用 Material Symbols（outlined），通过 `material-symbols` 自托管。
-- 生成的 `tokens.css` 会提交到仓库。`pnpm theme` 会重新生成它。`verve-tokens@0.1.0` 依赖的 Material Color Utilities ESM 构建使用了无扩展名 import，因此生成脚本通过 `tsx` 运行（Node 原生 ESM loader 会拒绝这种写法）。
+- 配色：种子色 `#6750A4`（Material 蓝紫色），由 `m3e-theme` 使用 Material Color Utilities 动态派生，使用 **tonal-spot** 方案、`standard` 对比度与 `expressive` 动效。`m3e-theme` 直接挂在 `<body>` 下，把色板发布到 `<html>`，因此 Teleport 到 `<body>` 的搜索对话框也能读取。
+- 根样式桥接在 `:root, html.dark` 上把 `--vp-c-*`、按钮与语义色映射到 `--md-sys-color-*`；必须覆盖 `html.dark`，否则 VitePress 自带的暗色变量会压过 Material 角色。`ThemeSync.vue` 同步 VitePress 的 `isDark` 与 `m3e-theme.scheme`，头部内联脚本在首屏绘制前设置保存的外观。
+- 首屏兜底分两层：`foundations.css` 用零优先级 `:where(:root)` 提供 measurement、shape、typescale、elevation，并给未升级的 m3e 元素一个静态外观；`fallback-colors.css` 由 `theme:fallback` 生成并内联到 `<head>`，其 `:where(:root)` / `:where(html.dark)` 优先级低于 m3e-theme 的 `html` 规则，运行后会交还给动态色板。`transformHtml` 只在构建产物中注入 provider，dev 下由 `ensureM3ETheme()` 在挂载前补建同一个 body 级 `m3e-theme`。
+- 组件使用 m3e 的原生 token：`--md-sys-color-*`、`--md-sys-shape-corner-*`、`--md-sys-measurement-space100` 这类 measurement token，以及 `--md-sys-typescale-*-font-size` / `--md-sys-typescale-*-font-weight`。m3e 的运行时样式表只注册标准字阶的字重，`foundations.css` 因此显式补齐 `emphasized-*-font-weight`（标题 600、标签 700）。
+- 动效直接使用 m3e 的复合 spring token，例如 `var(--md-sys-motion-spring-fast-effects)` 与 `var(--md-sys-motion-spring-fast-spatial)`。圆角变形使用 effects 弹簧，位置和缩放使用 spatial 弹簧；所有动效仍尊重 `prefers-reduced-motion`。
+- m3e 的链接/卡片按钮点击会创建合成 `<a>`，`installM3ERouter.ts` 在 document 的捕获阶段只识别 `m3e-button`、`m3e-icon-button`、`m3e-card`、`m3e-nav-item`、`m3e-assist-chip` 这些交互 host 内的同源链接，`preventDefault()` 后交给 `router.go()`，因此站内跳转仍是 SPA；它不会再误拦截整个应用外层 `m3e-theme` 下的 VitePress / 博客插件原生链接（如筛选、分页和日期菜单）。modifier 点击、新窗口、下载和外站链接保持原生行为，`/blog/feed.xml` 等静态资源不拦截。
+- 图标组件是 `m3e-icon`；字体仍是 Fontsource 自托管的 Google Sans Flex Variable、Noto Sans SC Variable，以及 `material-symbols` 的 Material Symbols Outlined。
+- 界面组件使用 `m3e-button`、`m3e-icon-button`、`m3e-card`、`m3e-chip` / `m3e-chip-set`、`m3e-avatar`、`m3e-app-bar`、`m3e-tabs` / `m3e-tab`、`m3e-nav-bar` / `m3e-nav-item`、`m3e-divider` 与 `m3e-icon`。唯一的非 Material UI 调色板是 Catppuccin Mocha 语法高亮（`--m3e-code-*`）。
 
 ## 添加或编辑文章
 
@@ -461,7 +474,8 @@ const m3eConfig = {
       label: "GitHub",
       href: "https://github.com/",
       icon: "code", // 关于页/页脚使用 Material Symbols
-      navIcon: "github", // 可选：导航栏使用 Simple Icons
+      navIcon: "github", // 可选：供 themeConfig.socialLinks 兼容使用
+      shape: "flower", // 可选：页脚小按钮的 M3E 形状；省略则每次随机
     },
   ],
   home: {
@@ -473,12 +487,18 @@ const m3eConfig = {
       description: "前端工程、设计系统与 Material 3 Expressive。",
       actions: [...],
       stats: [
-        { icon: "edit_note", value: "{postCount}", label: "篇公开笔记" },
+        {
+          icon: "edit_note",
+          value: "{postCount}",
+          label: "篇公开笔记",
+          shape: "sunny", // 可选：M3E 形状名，默认按 sunny/arch/bun 轮换
+        },
         {
           icon: "interests",
           value: "M3E",
           label: "Material 3 Expressive",
           tone: "tertiary",
+          shape: "arch",
         },
         {
           icon: "rss_feed",
@@ -486,6 +506,7 @@ const m3eConfig = {
           label: "订阅全部文章",
           href: "/blog/feed.xml",
           tone: "surface",
+          shape: "bun",
         },
       ],
     },
@@ -505,9 +526,9 @@ const m3eConfig = {
 ```
 
 - `profile`：头像、名称、身份、简介、技能和紧凑卡片 CTA
-- `socials`：关于页和页脚数据；同时生成导航栏使用的 `themeConfig.socialLinks`
+- `socials`：关于页和页脚数据；同时生成导航栏使用的 `themeConfig.socialLinks`。`shape` 只影响页脚那排紧凑按钮，省略时每次加载随机
 - `authors`：供博客插件和首页卡片作者解析使用
-- `home.hero`：文案、CTA 按钮和右侧三个卡片。`{postCount}` 会在运行时替换
+- `home.hero`：文案、CTA 按钮和右侧三个卡片。`{postCount}` 会在运行时替换；每个 stat 的 `shape` 决定卡片被 `m3e-shape` 裁剪出的 M3E 形状，省略时按 `sunny` / `arch` / `bun` 轮换
 - `home.latest`：eyebrow、标题、文章数量、操作按钮、空状态
 - `home.about`：eyebrow、标题、正文、操作按钮
 - `footer`：起始年份、ICP、链接、社交标签、built-with 文案和版权后缀
@@ -527,17 +548,33 @@ const m3eConfig = {
 | 导航栏社交图标             | 由 `m3e.socials` 派生到 `themeConfig.socialLinks` |
 | 目录、搜索、外观、文档页脚 | 原生 `themeConfig` 选项                           |
 
-保留完整的 `socials` 数组，是因为 VitePress 的 `socialLinks` 只支持 `icon` / `link` / `ariaLabel`；关于页和页脚还需要显示名称、handle 和 Material Symbols 图标。`themeConfig.socialLinks` 由它生成，因此导航栏数据没有被配置两次。
+保留完整的 `socials` 数组，是因为 `themeConfig.socialLinks` 只支持 `icon` / `link` / `ariaLabel`；关于页和页脚的 `m3e-button` / `m3e-icon-button` 还需要显示名称、handle 和 Material Symbols 图标名。`themeConfig.socialLinks` 仍由它生成，供隐藏的 VitePress 导航与兼容配置使用。
 
 ### 颜色
 
-修改 `scripts/generate-theme.mjs` 中的 `seed` 或 `variant`（当前为 `tonalSpot`），然后执行：
+修改 `.vitepress/theme/config/material-theme.ts` 中的 `m3eTheme` 即可：
 
-```bash
-pnpm theme
+```ts
+const m3eTheme = {
+  color: "#6750A4", // 任意 HEX 种子色
+  variant: "tonal-spot", // m3e-theme 支持的 variant
+  contrast: "standard", // standard | medium | high
+  motion: "expressive", // expressive | standard
+} as const;
 ```
 
-生成的 `tokens.css` 同时包含亮色和暗色 M3 角色，以及 M3 间距比例。无需编辑任何组件文件。可以先用 [Material Theme Builder](https://material-foundation.github.io/material-theme-builder/) 预览种子色效果。
+`injectM3ETheme()` 会把这些值写进 `m3e-theme` 元素，`theme:fallback` 会用同一组参数生成 `fallback-colors.css`。该文件通过 `:where(:root)` / `:where(html.dark)` 注入 `<head>`：首屏、慢网与禁用 JS 时先使用静态色板；`m3e-theme` 运行后，其低层级的 `html { … }` adopted stylesheet 会覆盖这些回退值。不要在 `fallback-colors.css` 中手工改色，修改 `m3eTheme` 后运行 `pnpm theme:fallback`（或直接 `pnpm dev` / `pnpm build`）。可在 [M3E Showcase](https://matraic.github.io/m3e/) 中预览种子色与 variant。
+
+### 形状与动效
+
+`@m3e/web/shape` 已在主题入口注册，站内所有 M3E 形状都由 `<m3e-shape name="…">` 提供，可用的名字就是 `@m3e/web` 导出的 `ShapeName`（`sunny`、`flower`、`arch`、`bun`、`gem`、`puffy`、`burst`、`4-leaf-clover` 等 35 个）。
+
+- **Hero 卡片**：`home.hero.stats[].shape` 决定整张卡片的彩色表面被裁剪成什么形状；卡片固定为 1:1 方形（`aspect-ratio: 1`，`m3e-shape` 覆盖整块），clip-path 按自身原生方形比例渲染、不拉伸。内部组件重新排布为纵向居中堆叠（图标 / 数值 / 标签，字号随容器宽度用 `cqw` 缩放），三张卡片用两列错落布局：左上 + 右上（下移一档）+ 下方居中；颜色仍由 `tone` 决定（primary / tertiary / surface），文字用对应的 `on-*-container` 角色。
+- **页脚社交按钮**：`socials[].shape` 决定 40px 紧凑按钮的形状；不写则每次加载在客户端随机（用 `onMounted` 随机，避免 SSR 与 hydration 不一致）。关于页的社交按钮不受影响，仍是 `m3e-button`。
+- **Hero / 关于页背景**：`ExpressiveShapeField.vue` 渲染一组绝对定位的 `m3e-shape`，从上往下缓慢漂移并旋转（38–80s 的 `linear infinite`），`aria-hidden` 且 `pointer-events: none`，位于内容层之下。
+- **减弱动效**：`prefers-reduced-motion: reduce` 下背景形状停止动画并静止在视口内的预设位置，不会跳到最后的关键帧。
+
+随机池与默认值在 `.vitepress/theme/utils/shapes.ts`，新增/调整形状只需改这个文件或 `m3eConfig`。
 
 ### 代码块
 
@@ -620,7 +657,7 @@ footer: {
 
 ### 导航
 
-桌面端导航和移动端导航都是默认主题。在 `themeConfig.nav` 中增删项目；溢出到 `⋯` 菜单、全屏汉堡菜单、搜索、外观和社交链接都由 VitePress 处理。`theme.css` 只修改表面色、高度、背景模糊、悬停/按下胶囊形状和移动端行形状。
+导航由 `M3ENavBar.vue` 渲染：桌面端为 `m3e-app-bar` 内的 `m3e-tabs` + `m3e-tab`，移动端为固定的 `m3e-nav-bar` + `m3e-nav-item`；在 `themeConfig.nav` 中增删项目即可同步到两处。搜索入口、外观切换（`m3e-icon-button`）和首页单独的隐藏 `VPNavBarSearch` 也在该组件 / `Layout.vue` 中维护。`theme.css` 中仍保留的旧 `VPNav*` 样式只作用于兼容性的隐藏导航，不参与可见界面。
 
 ### 博客列表与文章导航
 
@@ -643,7 +680,8 @@ pnpm preview --port 4173
 `pnpm verify` 检查：
 
 - 首页使用 `m3e-home`，渲染 hero/一言/PostCard/about 简介/页脚
-- 默认导航栏/汉堡菜单存在
+- `m3e-theme` 直接挂在 `<body>` 下，顶栏是 `m3e-app-bar`，移动端有 `m3e-nav-bar`
+- 首页的自定义卡片、按钮、图标按钮、头像与 Chip 均由 m3e Web Components 渲染
 - 关于页不在 feed 中，也没有生成的博客列表
 - 博客索引包含插件卡片、browse 面板和 RSS 链接
 - 每个页面都链接主 feed
@@ -654,20 +692,27 @@ pnpm preview --port 4173
 - 一言由本地 `one-liners.json` 提供，没有 hitokoto 请求
 - `/blog/feed.xml` 存在，并包含三篇文章
 - CSS `@font-face` 声明了 Google Sans Flex Variable、Noto Sans SC Variable 和 Material Symbols，且**没有 Inter**
-- 生成的 token 文件使用 Tonal Spot，并暴露间距比例
+- 已移除 `verve-tokens`、`tokens.css` 生成器和自写 `M3Button`，m3e-theme 的 injection 使用 `tonal-spot`
+- 源码中不再有旧的 `-size` / `-weight` / spacing / spring 别名，emphasized 字重有真实定义
+- 首屏 Material 角色已生成并内联在 `<head>`，回退选择器为零优先级 `:where()`，不会盖住运行时色板
+- 回退色板生成器与 dev provider 安全网都存在
 
 手动检查：
 
-- 390px 视口：汉堡菜单打开全屏导航；Escape/关闭后焦点返回；三个导航项可见。
-- 1440px：导航项保持在导航栏上；桌面导航栏有磨砂效果；hero 和文章网格没有横向溢出。
-- 切换外观：`.dark` 会替换 M3 角色；`--md-sys-color-primary` 变为暗色方案的值。
+- 390px 视口：顶栏保留品牌、搜索与外观切换；`m3e-nav-bar` 固定在底部，三个导航项可见，滚动到底部时页脚不被遮挡，没有横向溢出。
+- 1440px：`m3e-app-bar` 所在 `.m3e-site-header` 在滚动后仍为 `top: 0`，桌面导航项和搜索可用；featured 文章横跨两列，hero 和文章网格没有横向溢出；`hero__title` / 卡片标题 / 资料名计算字重为 600，eyebrow 标签为 700。
+- 切换外观：`.dark` 与 `m3e-theme.scheme` 一起切换；`--vp-c-bg` 解析为新的 `--md-sys-color-surface`，暗色方案确实生效。
+- 在首页点击搜索或按 `Ctrl/Cmd+K`：打开 VitePress local search，输入关键字有结果，Escape 关闭；不会因隐藏导航出现重复对话框。
+- 首页“换一句”按钮可用；点击文章卡片进入文章、点击品牌返回首页时 `window` 上的标记不丢，说明走的是 SPA；未替换的插件生成列表仍是普通链接。
+- 直接访问 `pnpm dev`：`#app-theme` 由 `ensureM3ETheme()` 建在 `<body>` 下并包住 `#app`，`--md-sys-color-surface` 为 `#fdf7fe`，主题可用。
+- 阻断主题 JS 或删除运行时：首屏仍有 `rgb(253, 247, 254)` 底色、深色正文、600 字重的 hero，以及带圆角/底色的卡片与 Chip（`:not(:defined)` / 零优先级回退）。
 - 打开 `/blog/markdown-and-math`：行内公式和块级公式正常渲染，构建输出和浏览器控制台没有 `Failed to resolve component: mjx-*` 警告。
 - 打开 `/about`：Profile Card + 一行社交链接；没有博客卡片。
 
 ## 明确的非目标
 
 - 不虚构插件 API 或插槽。
-- 不声称插件的生成列表或新旧文章 DOM 可以被 Vue 组件替换。只做 CSS 换肤。
+- 不声称插件的生成列表或新旧文章 DOM 可以被 Vue 组件替换。首页文章卡片用 `PostCard.vue` + `m3e-card`；插件生成的博客索引、筛选面板、byline 与文章导航只做 CSS 换肤。
 - 首页不调用插件列表组件；它通过 `createContentLoader` 读取同一份 frontmatter。
-- 组件样式中没有硬编码颜色、圆角、间距或弹簧时长。调色板值只存在于生成的 token 文件中；间距使用 `--md-sys-spacing-*`。唯一的外部调色板常量是 Catppuccin Mocha 代码块颜色。插画 SVG 使用调色板值，因为外部 SVG 无法读取页面 CSS 变量。
+- 界面颜色、圆角、间距与弹簧都来自 m3e 的 `--md-sys-*` token；`m3eTheme.color` 是唯一传入的种子色。唯一的外部调色板常量是 Catppuccin Mocha 代码块颜色。插画 SVG 使用静态色值，因为外部 SVG 无法读取页面 CSS 变量。
 - 不 fork `@binarynoir/vitepress-blog`。只有在必须结构性修改文章导航 DOM，或首页必须共享插件内部数据管线时，才值得 fork。

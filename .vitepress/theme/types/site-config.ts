@@ -1,6 +1,9 @@
+import type { ShapeName } from "@m3e/web/shape";
+
 export type ButtonVariant = "filled" | "tonal" | "outlined" | "text";
 export type ButtonSize = "small" | "medium" | "large";
 export type StatTone = "primary" | "tertiary" | "surface";
+export type M3EShapeName = ShapeName;
 
 export interface SocialLinkConfig {
   label: string;
@@ -11,6 +14,8 @@ export interface SocialLinkConfig {
   handle?: string;
   /** Optional Simple Icons name used by the VitePress navbar. */
   navIcon?: string;
+  /** M3E shape for the compact footer button; random when omitted. */
+  shape?: M3EShapeName;
 }
 
 export interface AuthorConfig {
@@ -47,8 +52,10 @@ export interface HomeStatConfig {
   value: string;
   label: string;
   tone?: StatTone;
-  /** When set, the card renders as a horizontal link card. */
+  /** When set, the stat becomes a link while keeping the same shape treatment. */
   href?: string;
+  /** M3E shape used as the card's expressive background. */
+  shape?: M3EShapeName;
 }
 
 export interface HomeConfig {
