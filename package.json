@@ -8,22 +8,23 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm run theme && vitepress dev",
-    "build": "pnpm run theme && vitepress build",
+    "dev": "pnpm run theme:fallback && vitepress dev",
+    "build": "pnpm run theme:fallback && vitepress build",
     "preview": "vitepress preview",
     "verify": "node scripts/verify.mjs",
-    "theme": "tsx scripts/generate-theme.mjs",
+    "theme:fallback": "tsx scripts/generate-fallback-theme.mjs",
     "format": "prettier --write \"docs/**/*.{md,vue,css,ts}\" \".vitepress/**/*.{ts,vue,css}\""
   },
   "dependencies": {
     "@binarynoir/vitepress-blog": "0.7.1",
     "@fontsource-variable/google-sans-flex": "5.3.2",
     "@fontsource-variable/noto-sans-sc": "5.3.1",
+    "@m3e/web": "2.14.1",
     "material-symbols": "0.48.2",
-    "verve-tokens": "0.1.0",
     "vue": "3.5.44"
   },
   "devDependencies": {
+    "@material/material-color-utilities": "0.4.0",
     "markdown-it": "15.0.3",
     "markdown-it-github-alerts": "1.0.1",
     "markdown-it-mathjax3": "4.3.2",

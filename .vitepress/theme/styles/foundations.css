@@ -1,0 +1,226 @@
+/* Static foundation fallback for the m3e design tokens.
+ * Colour roles are generated from the seed at build time and inlined in <head>;
+ * m3e-theme replaces every token here with its runtime value after hydration. */
+:where(:root) {
+  /* Measurement: 100 = 8dp */
+  --md-sys-measurement-space25: 2px;
+  --md-sys-measurement-space50: 4px;
+  --md-sys-measurement-space75: 6px;
+  --md-sys-measurement-space100: 8px;
+  --md-sys-measurement-space125: 10px;
+  --md-sys-measurement-space150: 12px;
+  --md-sys-measurement-space200: 16px;
+  --md-sys-measurement-space225: 18px;
+  --md-sys-measurement-space250: 20px;
+  --md-sys-measurement-space300: 24px;
+  --md-sys-measurement-space400: 32px;
+  --md-sys-measurement-space500: 40px;
+  --md-sys-measurement-space600: 48px;
+  --md-sys-measurement-space700: 56px;
+  --md-sys-measurement-space800: 64px;
+  --md-sys-measurement-space900: 72px;
+
+  /* Shape corners */
+  --md-sys-shape-corner-none: 0px;
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-large-increased: 20px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-extra-large-increased: 32px;
+  --md-sys-shape-corner-extra-extra-large: 48px;
+  --md-sys-shape-corner-full: 9999px;
+
+  /* Standard typescale (used before m3e-theme publishes its own tokens) */
+  --md-sys-typescale-display-large-font-size: 3.5625rem;
+  --md-sys-typescale-display-large-line-height: 4rem;
+  --md-sys-typescale-display-large-tracking: -0.25px;
+  --md-sys-typescale-display-large-font-weight: 400;
+  --md-sys-typescale-display-medium-font-size: 2.8125rem;
+  --md-sys-typescale-display-medium-line-height: 3.25rem;
+  --md-sys-typescale-display-medium-tracking: 0px;
+  --md-sys-typescale-display-medium-font-weight: 400;
+  --md-sys-typescale-display-small-font-size: 2.25rem;
+  --md-sys-typescale-display-small-line-height: 2.75rem;
+  --md-sys-typescale-display-small-tracking: 0px;
+  --md-sys-typescale-display-small-font-weight: 400;
+  --md-sys-typescale-headline-large-font-size: 2rem;
+  --md-sys-typescale-headline-large-line-height: 2.5rem;
+  --md-sys-typescale-headline-large-tracking: 0px;
+  --md-sys-typescale-headline-large-font-weight: 400;
+  --md-sys-typescale-headline-medium-font-size: 1.75rem;
+  --md-sys-typescale-headline-medium-line-height: 2.25rem;
+  --md-sys-typescale-headline-medium-tracking: 0px;
+  --md-sys-typescale-headline-medium-font-weight: 400;
+  --md-sys-typescale-headline-small-font-size: 1.5rem;
+  --md-sys-typescale-headline-small-line-height: 2rem;
+  --md-sys-typescale-headline-small-tracking: 0px;
+  --md-sys-typescale-headline-small-font-weight: 400;
+  --md-sys-typescale-title-large-font-size: 1.375rem;
+  --md-sys-typescale-title-large-line-height: 1.75rem;
+  --md-sys-typescale-title-large-tracking: 0px;
+  --md-sys-typescale-title-large-font-weight: 400;
+  --md-sys-typescale-title-medium-font-size: 1rem;
+  --md-sys-typescale-title-medium-line-height: 1.5rem;
+  --md-sys-typescale-title-medium-tracking: 0.15px;
+  --md-sys-typescale-title-medium-font-weight: 500;
+  --md-sys-typescale-title-small-font-size: 0.875rem;
+  --md-sys-typescale-title-small-line-height: 1.25rem;
+  --md-sys-typescale-title-small-tracking: 0.1px;
+  --md-sys-typescale-title-small-font-weight: 500;
+  --md-sys-typescale-body-large-font-size: 1rem;
+  --md-sys-typescale-body-large-line-height: 1.5rem;
+  --md-sys-typescale-body-large-tracking: 0.5px;
+  --md-sys-typescale-body-large-font-weight: 400;
+  --md-sys-typescale-body-medium-font-size: 0.875rem;
+  --md-sys-typescale-body-medium-line-height: 1.25rem;
+  --md-sys-typescale-body-medium-tracking: 0.25px;
+  --md-sys-typescale-body-medium-font-weight: 400;
+  --md-sys-typescale-body-small-font-size: 0.75rem;
+  --md-sys-typescale-body-small-line-height: 1rem;
+  --md-sys-typescale-body-small-tracking: 0.4px;
+  --md-sys-typescale-body-small-font-weight: 400;
+  --md-sys-typescale-label-large-font-size: 0.875rem;
+  --md-sys-typescale-label-large-line-height: 1.25rem;
+  --md-sys-typescale-label-large-tracking: 0.1px;
+  --md-sys-typescale-label-large-font-weight: 500;
+  --md-sys-typescale-label-medium-font-size: 0.75rem;
+  --md-sys-typescale-label-medium-line-height: 1rem;
+  --md-sys-typescale-label-medium-tracking: 0.5px;
+  --md-sys-typescale-label-medium-font-weight: 500;
+  --md-sys-typescale-label-small-font-size: 0.6875rem;
+  --md-sys-typescale-label-small-line-height: 1rem;
+  --md-sys-typescale-label-small-tracking: 0.5px;
+  --md-sys-typescale-label-small-font-weight: 500;
+
+  /* Emphasized weights: m3e's runtime stylesheet only registers standard weights. */
+  --md-sys-typescale-emphasized-display-large-font-weight: 600;
+  --md-sys-typescale-emphasized-display-medium-font-weight: 600;
+  --md-sys-typescale-emphasized-display-small-font-weight: 600;
+  --md-sys-typescale-emphasized-headline-large-font-weight: 600;
+  --md-sys-typescale-emphasized-headline-medium-font-weight: 600;
+  --md-sys-typescale-emphasized-headline-small-font-weight: 600;
+  --md-sys-typescale-emphasized-title-large-font-weight: 600;
+  --md-sys-typescale-emphasized-title-medium-font-weight: 700;
+  --md-sys-typescale-emphasized-title-small-font-weight: 700;
+  --md-sys-typescale-emphasized-body-large-font-weight: 600;
+  --md-sys-typescale-emphasized-body-medium-font-weight: 600;
+  --md-sys-typescale-emphasized-body-small-font-weight: 600;
+  --md-sys-typescale-emphasized-label-large-font-weight: 700;
+  --md-sys-typescale-emphasized-label-medium-font-weight: 700;
+  --md-sys-typescale-emphasized-label-small-font-weight: 700;
+
+  /* Elevation fallback; m3e-theme sets its own --md-sys-elevation-* values at runtime. */
+  --md-sys-elevation-level0: none;
+  --md-sys-elevation-level1:
+    0px 0.5px 1px 0px rgba(0, 0, 0, 0.3), 0px 0.25px 2px 0px rgba(0, 0, 0, 0.15);
+  --md-sys-elevation-level2:
+    0px 1.5px 3px 0px rgba(0, 0, 0, 0.3), 0px 0.75px 6px 0px rgba(0, 0, 0, 0.15);
+  --md-sys-elevation-level3:
+    0px 3px 6px 0px rgba(0, 0, 0, 0.3), 0px 1.5px 12px 0px rgba(0, 0, 0, 0.15);
+  --md-sys-elevation-level4:
+    0px 4px 8px 0px rgba(0, 0, 0, 0.3), 0px 2px 16px 0px rgba(0, 0, 0, 0.15);
+  --md-sys-elevation-level5:
+    0px 6px 12px 0px rgba(0, 0, 0, 0.3), 0px 3px 24px 0px rgba(0, 0, 0, 0.15);
+}
+
+/* --------------------------------------------------------------------------
+   Pre-upgrade fallback for m3e custom elements.
+   These selectors disappear as soon as each element is defined, so they can
+   never interfere with the real Web Components. They keep the prerendered
+   page usable while the JS bundle is still loading.
+   -------------------------------------------------------------------------- */
+
+m3e-card:not(:defined) {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+}
+
+m3e-card[variant="outlined"]:not(:defined),
+m3e-card[variant="elevated"]:not(:defined) {
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+m3e-button:not(:defined),
+m3e-icon-button:not(:defined) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--md-sys-measurement-space100);
+  min-block-size: 40px;
+  padding-inline: var(--md-sys-measurement-space200);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-size: var(--md-sys-typescale-label-large-font-size);
+  font-weight: var(--md-sys-typescale-label-large-font-weight);
+  text-decoration: none;
+}
+
+m3e-icon-button:not(:defined) {
+  min-inline-size: 40px;
+  padding-inline: var(--md-sys-measurement-space100);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+m3e-button[variant="tonal"]:not(:defined) {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+m3e-button[variant="outlined"]:not(:defined),
+m3e-button[variant="text"]:not(:defined) {
+  border: 1px solid var(--md-sys-color-outline);
+  background: transparent;
+  color: var(--md-sys-color-primary);
+}
+
+m3e-button[variant="text"]:not(:defined) {
+  border-color: transparent;
+  padding-inline: var(--md-sys-measurement-space150);
+}
+
+m3e-chip-set:not(:defined) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-sys-measurement-space75);
+}
+
+m3e-chip:not(:defined) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 28px;
+  padding-inline: var(--md-sys-measurement-space150);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-small);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-font-size);
+}
+
+m3e-avatar:not(:defined) {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--m3e-avatar-size, 40px);
+  block-size: var(--m3e-avatar-size, 40px);
+  overflow: hidden;
+  border-radius: var(--m3e-avatar-shape, var(--md-sys-shape-corner-full));
+  background: var(--m3e-avatar-color, var(--md-sys-color-primary-container));
+}
+
+m3e-icon:not(:defined) {
+  display: inline-block;
+  min-inline-size: 1em;
+  color: var(--m3e-icon-color, currentcolor);
+}
+
+m3e-divider:not(:defined) {
+  display: block;
+  block-size: 1px;
+  background: var(--m3e-divider-color, var(--md-sys-color-outline-variant));
+}

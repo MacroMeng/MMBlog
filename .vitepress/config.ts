@@ -1,8 +1,11 @@
 import { defineConfig, type DefaultTheme } from "vitepress";
 import { withBlog } from "@binarynoir/vitepress-blog/vitepress";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import mathjax3 from "markdown-it-mathjax3";
 import githubAlerts from "markdown-it-github-alerts";
 import { resolveM3EConfig } from "./theme/config/defaults.ts";
+import { M3E_THEME_ID, m3eTheme } from "./theme/config/material-theme.ts";
 import type { DeepPartial, M3EConfig } from "./theme/types/site-config.ts";
 
 // VitePress site-level values. `sitemap.hostname` is the single source for the
@@ -12,6 +15,43 @@ const siteTitle = "MMSite";
 const siteDescription = "MacrosMeng's Site";
 // Root site / custom domain: "/". GitHub Pages project site: "/repo-name/".
 const base = process.env.VP_BASE || "/";
+
+/**
+ * `theme:fallback` pre-computes the same Material roles m3e-theme publishes at
+ * runtime. The generated selectors use :where() so the runtime's adopted
+ * `html { … }` stylesheet always wins, while first paint, slow networks and
+ * no-JS readers get the complete light/dark palette.
+ */
+const fallbackColors = readFileSync(
+  resolve(process.cwd(), ".vitepress/theme/styles/fallback-colors.css"),
+  "utf8",
+);
+
+/**
+ * Put m3e-theme directly under <body> so it can publish the Material tokens on
+ * <html>. That also reaches teleported dialogs, which would miss a provider
+ * nested inside the Vue app. The inline one-liner applies the saved VitePress
+ * appearance before first paint; ThemeSync keeps both frameworks in step later.
+ */
+function injectM3ETheme(html: string) {
+  const attributes = [
+    `id="${M3E_THEME_ID}"`,
+    `color="${m3eTheme.color}"`,
+    `variant="${m3eTheme.variant}"`,
+    `contrast="${m3eTheme.contrast}"`,
+    `motion="${m3eTheme.motion}"`,
+    'scheme="light"',
+    "strong-focus",
+  ].join(" ");
+  const schemeScript = `<script>(function(){var t=document.getElementById("app-theme");if(t)t.setAttribute("scheme",document.documentElement.classList.contains("dark")?"dark":"light")})()</script>`;
+
+  return html
+    .replace(
+      /<body([^>]*)>/i,
+      `<body$1><m3e-theme ${attributes}>${schemeScript}`,
+    )
+    .replace(/<\/body>/i, "</m3e-theme></body>");
+}
 
 const alertIcon = (name: string) =>
   `<span class="material-symbols-outlined" aria-hidden="true">${name}</span>`;
@@ -71,6 +111,10 @@ const mathElements = new Set([
 
 const isMathElement = (tag: string) =>
   tag.startsWith("mjx-") || mathElements.has(tag);
+
+/** MathJax elements and m3e's platform-native Web Components are not Vue components. */
+const isCustomElement = (tag: string) =>
+  tag.startsWith("m3e-") || isMathElement(tag);
 
 const blogLabels = {
   by: "作者",
@@ -255,12 +299,14 @@ const m3eConfig = {
           value: "{postCount}",
           label: "篇公开笔记",
           tone: "primary",
+          shape: "sunny",
         },
         {
           icon: "interests",
           value: "M3E",
           label: "Material 3 Expressive",
           tone: "tertiary",
+          shape: "arch",
         },
         {
           icon: "rss_feed",
@@ -268,6 +314,7 @@ const m3eConfig = {
           label: "订阅全部文章",
           href: "/blog/feed.xml",
           tone: "surface",
+          shape: "bun",
         },
       ],
     },
@@ -345,7 +392,6 @@ const blogOptions = {
   timeFormat: {
     hour: "2-digit" as const,
     minute: "2-digit" as const,
-    timeZoneName: "short" as const,
   },
   wordsPerMinute: 220,
   byline: true,
@@ -371,6 +417,7 @@ export default withBlog(
       ["link", { rel: "icon", type: "image/svg+xml", href: "/Geo.jpg" }],
       ["meta", { name: "author", content: m3e.profile.name }],
       ["meta", { name: "format-detection", content: "telephone=no" }],
+      ["style", { id: "m3e-theme-fallback" }, fallbackColors],
     ],
     markdown: {
       // A single Catppuccin Mocha theme keeps code blocks on one known dark
@@ -386,10 +433,11 @@ export default withBlog(
     vue: {
       template: {
         compilerOptions: {
-          isCustomElement: isMathElement,
+          isCustomElement,
         },
       },
     },
+    transformHtml: injectM3ETheme,
     themeConfig: {
       logo: "/Geo.jpg",
       nav: [

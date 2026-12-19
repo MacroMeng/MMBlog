@@ -74,90 +74,94 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="one-liner" aria-labelledby="one-liner-label">
-    <span class="material-symbols-outlined one-liner__mark" aria-hidden="true"
-      >format_quote</span
-    >
-
-    <div class="one-liner__content">
-      <p id="one-liner-label" class="one-liner__label">
-        {{ config.oneLiner.label }}
-      </p>
-      <Transition name="quote" mode="out-in">
-        <blockquote
-          :key="quote.text"
-          class="one-liner__quote"
-          aria-live="polite"
-        >
-          <p>{{ quote.text }}</p>
-          <footer>
-            —— {{ quote.from
-            }}<template v-if="quote.fromWho"> · {{ quote.fromWho }}</template>
-            <span v-if="usedFallback" class="one-liner__fallback">
-              {{ config.oneLiner.offlineLabel }}
-            </span>
-          </footer>
-        </blockquote>
-      </Transition>
-    </div>
-
-    <button
-      class="one-liner__refresh"
-      type="button"
-      :disabled="loading"
-      :aria-label="
-        loading ? config.oneLiner.loadingLabel : config.oneLiner.refreshLabel
-      "
-      :title="config.oneLiner.refreshLabel"
-      @click="refreshQuote"
-    >
-      <span
-        class="material-symbols-outlined"
-        :class="{ 'is-spinning': loading }"
+  <m3e-card class="one-liner" variant="outlined">
+    <div class="one-liner__inner">
+      <m3e-icon
+        class="one-liner__mark"
+        name="format_quote"
+        filled
         aria-hidden="true"
+      ></m3e-icon>
+
+      <div class="one-liner__content">
+        <p id="one-liner-label" class="one-liner__label">
+          {{ config.oneLiner.label }}
+        </p>
+        <Transition name="quote" mode="out-in">
+          <blockquote
+            :key="quote.text"
+            class="one-liner__quote"
+            aria-live="polite"
+          >
+            <p>{{ quote.text }}</p>
+            <footer>
+              —— {{ quote.from
+              }}<template v-if="quote.fromWho"> · {{ quote.fromWho }}</template>
+              <span v-if="usedFallback" class="one-liner__fallback">
+                {{ config.oneLiner.offlineLabel }}
+              </span>
+            </footer>
+          </blockquote>
+        </Transition>
+      </div>
+
+      <m3e-icon-button
+        class="one-liner__refresh"
+        variant="standard"
+        size="medium"
+        :disabled="loading"
+        :aria-label="
+          loading ? config.oneLiner.loadingLabel : config.oneLiner.refreshLabel
+        "
+        :title="config.oneLiner.refreshLabel"
+        @click="refreshQuote"
       >
-        refresh
-      </span>
-    </button>
-  </section>
+        <m3e-icon
+          :class="{ 'is-spinning': loading }"
+          name="refresh"
+          aria-hidden="true"
+        ></m3e-icon>
+      </m3e-icon-button>
+    </div>
+  </m3e-card>
 </template>
 
 <style scoped>
 .one-liner {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--md-sys-spacing-200);
-  max-inline-size: 620px;
-  padding: var(--md-sys-spacing-250) var(--md-sys-spacing-250)
-    var(--md-sys-spacing-250) var(--md-sys-spacing-300);
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-extra-large);
-  background: color-mix(
+  --m3e-card-shape: var(--md-sys-shape-corner-extra-large);
+  --m3e-outlined-card-container-color: color-mix(
     in srgb,
-    var(--md-sys-color-surface-container) 78%,
+    var(--md-sys-color-surface-container) 82%,
     transparent
   );
-  box-shadow: var(--md-sys-elevation-level1);
+  --m3e-outlined-card-outline-color: var(--md-sys-color-outline-variant);
+  --m3e-outlined-card-text-color: var(--md-sys-color-on-surface);
+
+  display: block;
+  max-inline-size: 620px;
   backdrop-filter: blur(16px);
 }
 
+.one-liner__inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--md-sys-measurement-space200);
+  padding: var(--md-sys-measurement-space250) var(--md-sys-measurement-space250)
+    var(--md-sys-measurement-space250) var(--md-sys-measurement-space300);
+}
+
 .one-liner__mark {
+  --m3e-icon-size: 28px;
   align-self: start;
   color: var(--md-sys-color-primary);
-  font-size: 28px;
-  font-variation-settings:
-    "FILL" 1,
-    "wght" 400,
-    "GRAD" 0,
-    "opsz" 28;
 }
 
 .one-liner__label {
-  margin: 0 0 var(--md-sys-spacing-50);
+  margin: 0 0 var(--md-sys-measurement-space50);
   color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-label-medium-size);
-  font-weight: var(--md-sys-typescale-emphasized-label-medium-weight);
+  font-size: var(--md-sys-typescale-label-medium-font-size);
+  font-weight: var(--md-sys-typescale-emphasized-label-medium-font-weight);
   letter-spacing: var(--md-sys-typescale-label-medium-tracking);
 }
 
@@ -168,54 +172,23 @@ onMounted(() => {
 .one-liner__quote p {
   margin: 0;
   color: var(--md-sys-color-on-surface);
-  font-size: var(--md-sys-typescale-body-large-size);
+  font-size: var(--md-sys-typescale-body-large-font-size);
   line-height: var(--md-sys-typescale-body-large-line-height);
 }
 
 .one-liner__quote footer {
-  margin-block-start: var(--md-sys-spacing-50);
+  margin-block-start: var(--md-sys-measurement-space50);
   color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-body-small-size);
+  font-size: var(--md-sys-typescale-body-small-font-size);
 }
 
 .one-liner__fallback {
-  opacity: 0.7;
+  opacity: 0.75;
 }
 
 .one-liner__refresh {
-  display: grid;
-  place-items: center;
-  inline-size: 48px;
-  block-size: 48px;
-  border: 0;
-  border-radius: var(--md-sys-shape-corner-full);
-  background: transparent;
-  color: var(--md-sys-color-primary);
-  cursor: pointer;
-  transition:
-    background-color
-      var(--md-sys-motion-spring-expressive-effects-fast-duration)
-      var(--md-sys-motion-spring-expressive-effects-fast-easing),
-    border-radius var(--m3e-shape-morph-duration) var(--m3e-shape-morph-easing);
-}
-
-.one-liner__refresh:hover {
-  border-radius: var(--md-sys-shape-corner-small);
-  background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
-}
-
-.one-liner__refresh:focus-visible {
-  outline: 2px solid var(--md-sys-color-primary);
-  outline-offset: 2px;
-}
-
-.one-liner__refresh:disabled {
-  cursor: progress;
-  opacity: 0.6;
-}
-
-.one-liner__refresh .material-symbols-outlined {
-  font-size: 22px;
+  --m3e-standard-icon-button-icon-color: var(--md-sys-color-primary);
+  --m3e-icon-size: 22px;
 }
 
 .is-spinning {
@@ -225,10 +198,8 @@ onMounted(() => {
 .quote-enter-active,
 .quote-leave-active {
   transition:
-    opacity var(--md-sys-motion-spring-expressive-effects-fast-duration)
-      var(--md-sys-motion-spring-expressive-effects-fast-easing),
-    transform var(--md-sys-motion-spring-expressive-spatial-fast-duration)
-      var(--md-sys-motion-spring-expressive-spatial-fast-easing);
+    opacity var(--md-sys-motion-spring-fast-effects),
+    transform var(--md-sys-motion-spring-fast-spatial);
 }
 
 .quote-enter-from,
@@ -245,8 +216,12 @@ onMounted(() => {
 
 @media (max-width: 560px) {
   .one-liner {
+    inline-size: 100%;
+  }
+
+  .one-liner__inner {
     grid-template-columns: auto minmax(0, 1fr);
-    padding: var(--md-sys-spacing-200);
+    padding: var(--md-sys-measurement-space200);
   }
 
   .one-liner__refresh {
@@ -256,12 +231,6 @@ onMounted(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .one-liner__refresh,
-  .quote-enter-active,
-  .quote-leave-active {
-    transition-duration: 0.01ms;
-  }
-
   .is-spinning {
     animation: none;
   }

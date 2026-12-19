@@ -31,38 +31,45 @@ const copyright = computed(() =>
   <footer class="site-footer">
     <div class="site-footer__inner">
       <div class="site-footer__brand">
-        <a
+        <m3e-button
           class="site-footer__logo"
+          variant="text"
+          size="small"
           :href="resolveHref('/')"
           aria-label="返回首页"
         >
-          <img
-            v-if="brandLogo"
-            class="site-footer__logo-image"
-            :src="brandLogo"
-            alt=""
-            width="32"
-            height="32"
-          />
-          <span v-else class="material-symbols-outlined" aria-hidden="true">
-            deployed_code
+          <span class="site-footer__logo-label">
+            <m3e-avatar v-if="brandLogo" class="site-footer__avatar">
+              <img :src="brandLogo" alt="" width="32" height="32" />
+            </m3e-avatar>
+            <span v-else class="site-footer__logo-fallback" aria-hidden="true">
+              <m3e-icon name="deployed_code" filled></m3e-icon>
+            </span>
+            <span>{{ brandName }}</span>
           </span>
-          <span>{{ brandName }}</span>
-        </a>
+        </m3e-button>
         <p class="site-footer__description">{{ brandDescription }}</p>
       </div>
 
       <nav class="site-footer__links" aria-label="页脚导航">
-        <a
+        <m3e-button
           v-for="link in config.footer.links"
           :key="link.href"
+          variant="text"
+          size="small"
           :href="resolveHref(link.href)"
         >
           {{ link.label }}
-        </a>
+        </m3e-button>
       </nav>
 
-      <SocialLinks compact :label="config.footer.socialsLabel" />
+      <div class="site-footer__socials">
+        <SocialLinks compact :label="config.footer.socialsLabel" />
+      </div>
+    </div>
+
+    <div class="site-footer__rule">
+      <m3e-divider></m3e-divider>
     </div>
 
     <div class="site-footer__bottom">
@@ -77,7 +84,7 @@ const copyright = computed(() =>
 
 <style scoped>
 .site-footer {
-  margin-block-start: var(--md-sys-spacing-900);
+  margin-block-start: var(--md-sys-measurement-space900);
   border-block-start: 1px solid var(--md-sys-color-outline-variant);
   background: var(--md-sys-color-surface-container-low);
   color: var(--md-sys-color-on-surface-variant);
@@ -87,32 +94,48 @@ const copyright = computed(() =>
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: start;
-  gap: var(--md-sys-spacing-400);
+  gap: var(--md-sys-measurement-space400);
   max-inline-size: 1152px;
   margin-inline: auto;
-  padding: var(--md-sys-spacing-500) var(--md-sys-spacing-300)
-    var(--md-sys-spacing-300);
+  padding: var(--md-sys-measurement-space500) var(--md-sys-measurement-space300)
+    var(--md-sys-measurement-space300);
 }
 
 .site-footer__brand {
   display: flex;
   flex-direction: column;
-  gap: var(--md-sys-spacing-100);
+  gap: var(--md-sys-measurement-space100);
 }
 
 .site-footer__logo {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--md-sys-spacing-100);
+  --m3e-text-button-label-text-color: var(--md-sys-color-on-surface);
+  --m3e-text-button-icon-color: var(--md-sys-color-on-primary-container);
   align-self: start;
-  color: var(--md-sys-color-on-surface);
-  font-size: var(--md-sys-typescale-title-medium-size);
-  font-weight: var(--md-sys-typescale-emphasized-title-medium-weight);
-  text-decoration: none;
+  /* Compensate the text button's 20px leading inset so the avatar lines up
+     with the description and rule edge. */
+  margin-inline-start: calc(-1 * var(--md-sys-measurement-space250));
 }
 
-.site-footer__logo .material-symbols-outlined,
-.site-footer__logo-image {
+.site-footer__logo-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-sys-measurement-space100);
+}
+
+.site-footer__avatar {
+  --m3e-avatar-size: 32px;
+  --m3e-avatar-shape: var(--md-sys-shape-corner-small);
+  --m3e-avatar-color: var(--md-sys-color-primary-container);
+  overflow: hidden;
+}
+
+.site-footer__avatar img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.site-footer__logo-fallback {
   display: grid;
   place-items: center;
   inline-size: 32px;
@@ -120,85 +143,55 @@ const copyright = computed(() =>
   border-radius: var(--md-sys-shape-corner-small);
   background: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
-  font-size: 20px;
-  font-variation-settings:
-    "FILL" 1,
-    "wght" 500,
-    "GRAD" 0,
-    "opsz" 20;
-}
-
-.site-footer__logo-image {
-  object-fit: cover;
+  --m3e-icon-size: 20px;
 }
 
 .site-footer__description {
   max-inline-size: 36ch;
   margin: 0;
-  font-size: var(--md-sys-typescale-body-small-size);
+  font-size: var(--md-sys-typescale-body-small-font-size);
   line-height: var(--md-sys-typescale-body-small-line-height);
 }
 
 .site-footer__links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--md-sys-spacing-50) var(--md-sys-spacing-250);
-  padding-block-start: var(--md-sys-spacing-50);
+  align-items: center;
+  gap: var(--md-sys-measurement-space25);
 }
 
-.site-footer__links a {
-  position: relative;
-  padding-block: var(--md-sys-spacing-100);
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-label-large-size);
-  font-weight: var(--md-sys-typescale-label-large-weight);
-  text-decoration: none;
+.site-footer__links,
+.site-footer__socials {
+  align-self: center;
 }
 
-.site-footer__links a::after {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 4px;
-  block-size: 2px;
-  border-radius: var(--md-sys-shape-corner-full);
-  background: var(--md-sys-color-primary);
-  content: "";
-  opacity: 0;
-  transform: scaleX(0.4);
-  transition:
-    opacity var(--md-sys-motion-spring-expressive-effects-fast-duration)
-      var(--md-sys-motion-spring-expressive-effects-fast-easing),
-    transform var(--md-sys-motion-spring-expressive-spatial-fast-duration)
-      var(--md-sys-motion-spring-expressive-spatial-fast-easing);
+.site-footer__links m3e-button {
+  --m3e-text-button-label-text-color: var(--md-sys-color-on-surface-variant);
+  --m3e-text-button-hover-label-text-color: var(--md-sys-color-primary);
 }
 
-.site-footer__links a:hover {
-  color: var(--md-sys-color-primary);
+.site-footer__rule {
+  max-inline-size: 1152px;
+  margin-inline: auto;
+  padding-inline: var(--md-sys-measurement-space300);
 }
 
-.site-footer__links a:hover::after {
-  opacity: 1;
-  transform: scaleX(1);
-}
-
-.site-footer__links a:focus-visible {
-  outline: 2px solid var(--md-sys-color-primary);
-  outline-offset: 2px;
-  border-radius: var(--md-sys-shape-corner-extra-small);
+.site-footer__rule m3e-divider {
+  --m3e-divider-color: var(--md-sys-color-outline-variant);
+  max-inline-size: 1104px;
+  margin-inline: auto;
 }
 
 .site-footer__bottom {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--md-sys-spacing-100) var(--md-sys-spacing-300);
+  gap: var(--md-sys-measurement-space100) var(--md-sys-measurement-space300);
   align-items: center;
   max-inline-size: 1152px;
   margin-inline: auto;
-  padding: var(--md-sys-spacing-200) var(--md-sys-spacing-300)
-    var(--md-sys-spacing-400);
-  border-block-start: 1px solid
-    color-mix(in srgb, var(--md-sys-color-outline-variant) 64%, transparent);
-  font-size: var(--md-sys-typescale-body-small-size);
+  padding: var(--md-sys-measurement-space200) var(--md-sys-measurement-space300)
+    var(--md-sys-measurement-space400);
+  font-size: var(--md-sys-typescale-body-small-font-size);
   line-height: var(--md-sys-typescale-body-small-line-height);
 }
 
@@ -213,23 +206,38 @@ const copyright = computed(() =>
 @media (max-width: 900px) {
   .site-footer__inner {
     grid-template-columns: 1fr;
-    gap: var(--md-sys-spacing-250);
+    gap: var(--md-sys-measurement-space250);
+  }
+
+  .site-footer__links,
+  .site-footer__socials {
+    align-self: auto;
+  }
+
+  .site-footer__links {
+    /* Offset the text button's 20px leading inset so its first label shares
+       the footer's left edge with the logo, description and social icons. */
+    margin-inline-start: calc(-1 * var(--md-sys-measurement-space250));
   }
 }
 
 @media (max-width: 560px) {
   .site-footer {
-    margin-block-start: var(--md-sys-spacing-700);
+    margin-block-start: var(--md-sys-measurement-space700);
   }
 
   .site-footer__inner {
-    padding: var(--md-sys-spacing-400) var(--md-sys-spacing-250)
-      var(--md-sys-spacing-200);
+    padding: var(--md-sys-measurement-space400)
+      var(--md-sys-measurement-space250) var(--md-sys-measurement-space200);
+  }
+
+  .site-footer__rule {
+    padding-inline: var(--md-sys-measurement-space250);
   }
 
   .site-footer__bottom {
-    padding: var(--md-sys-spacing-200) var(--md-sys-spacing-250)
-      var(--md-sys-spacing-300);
+    padding: var(--md-sys-measurement-space200)
+      var(--md-sys-measurement-space250) var(--md-sys-measurement-space300);
   }
 
   .site-footer__built {
