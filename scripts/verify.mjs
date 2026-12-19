@@ -189,6 +189,107 @@ check(
     post.includes("markdown-alert-title"),
 );
 check(
+  "interwiki syntax plugin and its Material styling are wired in",
+  existsSync(join(root, ".vitepress/plugins/wikilinker.ts")) &&
+    readFileSync(join(root, ".vitepress/config.ts"), "utf8").includes(
+      "md.use(interwiki)",
+    ) &&
+    cssSource.includes(".m3e-interwiki") &&
+    cssSource.includes("color: var(--md-sys-color-primary)") &&
+    ["public", "menu_book", "travel_explore"].every((name) =>
+      cssSource.includes(`content: "${name}"`),
+    ),
+);
+check(
+  "external links are decorated with favicon + arrow_outward + data-link-preview",
+  post.includes("m3e-link m3e-link--external") &&
+    post.includes("m3e-link__favicon") &&
+    post.includes('name="arrow_outward"') &&
+    post.includes('data-link-preview="https://github.com/Ray-T-r/Minecraft-Forbric-mod-loader/issues/39"'),
+);
+const linkSummaries = JSON.parse(read("link-summaries.json"));
+check(
+  "link summaries contain <meta> metadata for external links",
+  linkSummaries.summaries?.["https://github.com/unnuTechnology/M33EBlog"]
+    ?.title?.includes("M33EBlog") &&
+    Boolean(
+      linkSummaries.summaries?.["https://github.com/unnuTechnology/M33EBlog"]
+        ?.description,
+    ) &&
+    Boolean(
+      linkSummaries.summaries?.["https://github.com/unnuTechnology/M33EBlog"]
+        ?.image,
+    ) &&
+    Object.keys(linkSummaries.summaries ?? {}).length >= 3,
+);
+check(
+  "the hover summary card is wired to the m3e component library",
+  about.includes("m3e-link-preview") &&
+    cssSource.includes("m3e-link-preview__card") &&
+    existsSync(join(root, ".vitepress/theme/components/LinkPreview.vue")) &&
+    existsSync(join(root, ".vitepress/plugins/link-summary.ts")),
+);
+check(
+  "the summary loading bar is the M3E wavy linear progress indicator",
+  cssSource.includes('variant="wavy"') &&
+    cssSource.includes("m3e-link-preview__progress"),
+);
+check(
+  "a flat reading-progress bar sits under the header",
+  home.includes("m3e-reading-progress") &&
+    cssSource.includes('variant="flat"') &&
+    existsSync(join(root, ".vitepress/theme/components/ReadingProgress.vue")),
+);
+check(
+  "a bottom-right m3e-fab returns to the top",
+  home.includes("m3e-back-to-top") &&
+    home.includes("arrow_upward") &&
+    cssSource.includes("position: fixed") &&
+    existsSync(join(root, ".vitepress/theme/components/BackToTop.vue")),
+);
+check(
+  "the back-to-top FAB uses the smaller small size",
+  readFileSync(
+    join(root, ".vitepress/theme/components/BackToTop.vue"),
+    "utf8",
+  ).includes('size="small"'),
+);
+const linkPreviewSource = readFileSync(
+  join(root, ".vitepress/theme/components/LinkPreview.vue"),
+  "utf8",
+);
+check(
+  "the social preview image uses the M3E skeleton loading animation with coordinated corners",
+  linkPreviewSource.includes("<m3e-skeleton") &&
+    linkPreviewSource.includes('animation="wave"') &&
+    linkPreviewSource.includes('shape="rounded"') &&
+    linkPreviewSource.includes(':loaded="imageLoaded"') &&
+    linkPreviewSource.includes("--m3e-skeleton-rounded-shape") &&
+    linkPreviewSource.includes("--m3e-card-shape") &&
+    linkPreviewSource.includes(
+      "--m3e-link-preview-shape: var(--md-sys-shape-corner-large)",
+    ) &&
+    linkPreviewSource.includes(
+      "--m3e-skeleton-rounded-shape: var(--m3e-link-preview-shape)",
+    ) &&
+    readFileSync(join(root, ".vitepress/theme/index.ts"), "utf8").includes(
+      "@m3e/web/skeleton",
+    ),
+);
+check(
+  "smooth anchor scrolling pins the clicked outline entry until the glide settles",
+  cssSource.includes("m3e-outline--locked") &&
+    cssSource.includes("m3e-outline-link--target") &&
+    existsSync(
+      join(root, ".vitepress/theme/utils/installOutlineScrollLock.ts"),
+    ),
+);
+check(
+  "the reading progress eases toward the scroll target",
+  cssSource.includes("requestAnimationFrame(tick)") &&
+    cssSource.includes("displayed += delta"),
+);
+check(
   "package uses @m3e/web and no longer depends on verve-tokens",
   packageJson.dependencies?.["@m3e/web"] === "2.14.1" &&
     !packageJson.dependencies?.["verve-tokens"] &&
@@ -278,8 +379,11 @@ check(
   cssSource.includes(".VPDoc .aside-curtain"),
 );
 check(
-  "page scrolling does not re-trigger the outline marker",
-  cssSource.includes("scroll-behavior: auto"),
+  "smooth scrolling is enabled and reduced motion turns it back off",
+  cssSource.includes("scroll-behavior: smooth") &&
+    /@media \(prefers-reduced-motion: reduce\)[\s\S]*scroll-behavior: auto/.test(
+      cssSource,
+    ),
 );
 check(
   "mobile hero keeps punctuation with the accent and clears bottom nav",
@@ -329,6 +433,12 @@ check(
   "uses the Material Symbols icon font",
   fontFaces.some((face) => face.includes("Material Symbols")),
 );
+check(
+  "declares Maple Mono CN as the code monospace font",
+  fontFaces.some((face) => face.includes("Maple Mono CN")) &&
+    cssSource.includes('"Maple Mono CN"') &&
+    packageJson.dependencies?.["@automann/maple-mono-cn"] === "7.9.2",
+);
 
 if (failed > 0) {
   console.error(`\n${failed} check(s) failed.`);
@@ -336,5 +446,4 @@ if (failed > 0) {
 }
 
 console.log("\nAll checks passed.");
-
 

@@ -7,6 +7,9 @@ import githubAlerts from "markdown-it-github-alerts";
 import { resolveM3EConfig } from "./theme/config/defaults.ts";
 import { M3E_THEME_ID, m3eTheme } from "./theme/config/material-theme.ts";
 import type { DeepPartial, M3EConfig } from "./theme/types/site-config.ts";
+import { interwiki } from "./plugins/wikilinker.ts";
+import { linkDecorator } from "./plugins/link-decorator.ts";
+import { linkSummaryApi } from "./plugins/link-summary.ts";
 
 // VitePress site-level values. `sitemap.hostname` is the single source for the
 // absolute URL; the blog plugin receives the same value.
@@ -426,9 +429,16 @@ export default withBlog(
       config(md) {
         md.use(mathjax3);
         md.use(githubAlerts, githubAlertOptions);
+        md.use(interwiki);
+        md.use(linkDecorator);
         wrapMarkdownTables(md);
       },
       image: { lazyLoading: true },
+    },
+    vite: {
+      // GET /api/link-summary?url=… — reads the target page's <meta> tags for
+      // the hover card. Static builds use docs/public/link-summaries.json.
+      plugins: [linkSummaryApi()],
     },
     vue: {
       template: {
@@ -484,7 +494,8 @@ export default withBlog(
       lightModeSwitchTitle: "切换到浅色模式",
       darkModeSwitchTitle: "切换到深色模式",
       skipToContentLabel: "跳到正文",
-      externalLinkIcon: true,
+      // Replaced by the site's own link decorator (favicon + arrow_outward).
+      externalLinkIcon: false,
     } as DefaultTheme.Config & { m3e: DeepPartial<M3EConfig> },
   }),
   blogOptions,

@@ -110,7 +110,7 @@ html.dark {
     "Google Sans Flex Variable", "Noto Sans SC Variable", "Noto Sans SC",
     "PingFang SC", "Microsoft YaHei", sans-serif;
   --vp-font-family-mono:
-    ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas,
+    "Maple Mono CN", ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas,
     "Liberation Mono", monospace;
 
   /* Surfaces & text ------------------------------------------------------ */
@@ -260,10 +260,9 @@ html.dark {
 
 html {
   background: var(--md-sys-color-surface);
-  /* Keep page anchors instantaneous: VitePress updates the outline marker
-     from scroll events, and smooth page scrolling re-activates intermediate
-     headings, making the indicator animate twice. */
-  scroll-behavior: auto;
+  /* Anchor navigation and the in-page scrolls glide instead of jumping.
+     The reduced-motion block below turns this back to auto. */
+  scroll-behavior: smooth;
 }
 
 body {
@@ -615,6 +614,23 @@ body > .VPLocalSearchBox .excerpt mark {
     top var(--md-sys-motion-spring-fast-spatial),
     background-color var(--md-sys-motion-spring-fast-effects),
     opacity var(--md-sys-motion-spring-fast-effects);
+}
+
+/* While a smooth anchor scroll is in flight, VitePress's scroll spy briefly
+   activates every heading the viewport passes. utils/installOutlineScrollLock
+   adds these two classes so the clicked heading stays highlighted until the
+   glide settles; the spy's own `.active` classes are left untouched. */
+.VPDocAsideOutline.m3e-outline--locked
+  .outline-link.active:not(.m3e-outline-link--target) {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.VPDocAsideOutline.m3e-outline--locked .outline-link.m3e-outline-link--target {
+  color: var(--md-sys-color-primary);
+}
+
+.VPDocAsideOutline.m3e-outline--locked .outline-marker {
+  top: var(--m3e-outline-target-top) !important;
 }
 
 .VPDocAside .content {

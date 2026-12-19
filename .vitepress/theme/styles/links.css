@@ -1,0 +1,157 @@
+/* ==========================================================================
+   Article links: interwiki + external-link affordances
+   All colours come from Material roles published by m3e-theme.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Interwiki links — .vitepress/plugins/wikilinker.ts renders
+   <a class="m3e-interwiki" data-interwiki="…">. The glyph is chosen by
+   data-interwiki from the Material Symbols font.
+   -------------------------------------------------------------------------- */
+
+.m3e-interwiki {
+  color: var(--md-sys-color-primary);
+}
+
+.vp-doc a.m3e-interwiki {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.16em;
+  margin-inline: -0.2em;
+  padding-inline: 0.2em;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  color: var(--md-sys-color-primary);
+  text-decoration: underline;
+  text-decoration-color: color-mix(
+    in srgb,
+    var(--md-sys-color-primary) 42%,
+    transparent
+  );
+  text-underline-offset: 0.18em;
+  isolation: isolate;
+  transition: text-decoration-color var(--md-sys-motion-spring-fast-effects);
+}
+
+.vp-doc a.m3e-interwiki:hover {
+  text-decoration-color: currentcolor;
+}
+
+.vp-doc a.m3e-interwiki::before {
+  content: "menu_book";
+  font-family: "Material Symbols Outlined";
+  font-size: 1.05em;
+  font-weight: 400;
+  line-height: 1;
+  font-variation-settings:
+    "FILL" 0,
+    "wght" 400,
+    "GRAD" 0,
+    "opsz" 20;
+}
+
+/* data-interwiki → Material Symbols glyph
+   Wikipedia: public · Qiuwen / BaiduBaike / CambridgeDict: menu_book · BingSearch: travel_explore */
+.vp-doc a.m3e-interwiki[data-interwiki="Wikipedia"]::before {
+  content: "public";
+}
+
+.vp-doc a.m3e-interwiki[data-interwiki="Qiuwen"]::before {
+  content: "menu_book";
+}
+
+.vp-doc a.m3e-interwiki[data-interwiki="BaiduBaike"]::before {
+  content: "menu_book";
+}
+
+.vp-doc a.m3e-interwiki[data-interwiki="CambridgeDict"]::before {
+  content: "menu_book";
+}
+
+.vp-doc a.m3e-interwiki[data-interwiki="BingSearch"]::before {
+  content: "travel_explore";
+}
+
+/* State layer on hover / focus / press. Kept in its own pseudo element so
+   the glyph and the underline stay untouched. */
+.vp-doc a.m3e-interwiki::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--md-sys-color-primary);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-spring-fast-effects);
+}
+
+.vp-doc a.m3e-interwiki:hover::after {
+  opacity: 0.08;
+}
+
+.vp-doc a.m3e-interwiki:focus-visible::after {
+  opacity: 0.1;
+}
+
+.vp-doc a.m3e-interwiki:active::after {
+  opacity: 0.12;
+}
+
+/* --------------------------------------------------------------------------
+   External links — .vitepress/plugins/link-decorator.ts emits
+   <a class="m3e-link m3e-link--external"> with a favicon on the left and
+   an arrow_outward m3e-icon on the right, plus data-link-preview for the
+   hover summary card (theme/components/LinkPreview.vue).
+   -------------------------------------------------------------------------- */
+
+.vp-doc a.m3e-link--external {
+  margin-inline: -0.18em;
+  padding-inline: 0.18em;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  text-decoration: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color var(--md-sys-motion-spring-fast-effects);
+}
+
+.vp-doc a.m3e-link--external .m3e-link__label {
+  text-decoration: underline;
+  text-decoration-color: color-mix(
+    in srgb,
+    var(--md-sys-color-primary) 42%,
+    transparent
+  );
+  text-underline-offset: 0.18em;
+}
+
+.vp-doc a.m3e-link--external:hover .m3e-link__label {
+  text-decoration-color: currentcolor;
+}
+
+.vp-doc a.m3e-link--external:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--md-sys-color-primary) 8%,
+    transparent
+  );
+}
+
+.vp-doc a.m3e-link--external .m3e-link__favicon {
+  --m3e-avatar-size: 1.1em;
+  --m3e-avatar-shape: var(--md-sys-shape-corner-extra-small);
+  --m3e-avatar-color: transparent;
+  margin-inline-end: 0.28em;
+  vertical-align: -0.16em;
+}
+
+.vp-doc a.m3e-link--external .m3e-link__arrow {
+  --m3e-icon-size: 1.05em;
+  margin-inline-start: 0.16em;
+  vertical-align: -0.12em;
+  transition: transform var(--md-sys-motion-spring-fast-spatial);
+}
+
+.vp-doc a.m3e-link--external:hover .m3e-link__arrow {
+  transform: translate(0.12em, -0.12em);
+}

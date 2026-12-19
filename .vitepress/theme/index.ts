@@ -2,9 +2,11 @@ import type { Theme } from "vitepress";
 import DefaultTheme from "vitepress/theme-without-fonts";
 import { useBlog } from "@binarynoir/vitepress-blog/client";
 
-// Self-hosted fonts (Fontsource). No Inter is imported anywhere.
+// Self-hosted UI fonts (Fontsource). No Inter is imported anywhere.
 // import "@fontsource-variable/google-sans-flex"; // Use custom CSS import instead for more axises
 import "@fontsource-variable/noto-sans-sc";
+// Maple Mono CN is the code monospace face (covers CJK).
+import "@automann/maple-mono-cn/regular.css";
 
 // Material Symbols (outlined) — the Material icon library.
 import "material-symbols/outlined.css";
@@ -22,12 +24,18 @@ import "@m3e/web/app-bar";
 import "@m3e/web/nav-bar";
 import "@m3e/web/tabs";
 import "@m3e/web/shape";
+import "@m3e/web/core/anchoring";
+import "@m3e/web/heading";
+import "@m3e/web/progress-indicator";
+import "@m3e/web/fab";
+import "@m3e/web/skeleton";
 
 // Plugin base styles first; our M3E bridge remaps VitePress / blog-plugin CSS
 // variables to the Material roles published by m3e-theme.
 import "@binarynoir/vitepress-blog/style.css";
 import "./styles/foundations.css";
 import "./styles/theme.css";
+import "./styles/links.css";
 import "./styles/blog.css";
 
 import Layout from "./Layout.vue";
@@ -39,6 +47,7 @@ import SiteFooter from "./components/SiteFooter.vue";
 import SocialLinks from "./components/SocialLinks.vue";
 import { ensureM3ETheme } from "./utils/ensureM3ETheme";
 import { installM3ERouter } from "./utils/installM3ERouter";
+import { installOutlineScrollLock } from "./utils/installOutlineScrollLock";
 
 const mathElements = new Set([
   "math",
@@ -90,7 +99,10 @@ export default {
   },
   enhanceApp({ app, router }) {
     ensureM3ETheme();
-    if (typeof document !== "undefined") installM3ERouter(router);
+    if (typeof document !== "undefined") {
+      installM3ERouter(router);
+      installOutlineScrollLock();
+    }
     app.component("PostCard", PostCard);
     app.component("ProfileCard", ProfileCard);
     app.component("SocialLinks", SocialLinks);

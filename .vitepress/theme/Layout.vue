@@ -5,7 +5,9 @@ import DefaultTheme from "vitepress/theme-without-fonts";
 import VPNavBarSearch from "vitepress/dist/client/theme-default/components/VPNavBarSearch.vue";
 import ExpressiveShapeField from "./components/ExpressiveShapeField.vue";
 import LicenseCard from "./components/LicenseCard.vue";
+import LinkPreview from "./components/LinkPreview.vue";
 import M3ENavBar from "./components/M3ENavBar.vue";
+import BackToTop from "./components/BackToTop.vue";
 import SiteFooter from "./components/SiteFooter.vue";
 import ThemeSync from "./components/ThemeSync.vue";
 import M3EHome from "./layouts/M3EHome.vue";
@@ -55,6 +57,9 @@ const isAboutPage = computed(() =>
         <SiteFooter />
       </template>
     </DefaultTheme.Layout>
+
+    <LinkPreview />
+    <BackToTop />
   </div>
 </template>
 

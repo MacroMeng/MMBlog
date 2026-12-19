@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { useData, useRoute, useRouter, withBase } from "vitepress";
 import { resolveHref } from "../utils/url";
+import ReadingProgress from "./ReadingProgress.vue";
 
 interface NavItem {
   text: string;
@@ -147,6 +148,8 @@ function toggleAppearance() {
         </m3e-icon-button>
       </div>
     </m3e-app-bar>
+
+    <ReadingProgress />
 
     <m3e-nav-bar class="m3e-bottom-nav" aria-label="主导航">
       <m3e-nav-item

@@ -166,6 +166,9 @@ importers:
 
   .:
     dependencies:
+      '@automann/maple-mono-cn':
+        specifier: 7.9.2
+        version: 7.9.2
       '@binarynoir/vitepress-blog':
         specifier: 0.7.1
         version: 0.7.1(markdown-it@15.0.3)(vitepress@2.0.0-alpha.21(markdown-it-mathjax3@4.3.2)(postcss@8.5.32)(tsx@4.20.6)(typescript@5.7.3)(yaml@2.9.1))(vue@3.5.44(typescript@5.7.3))
@@ -211,6 +214,11 @@ importers:
         version: 2.0.0-alpha.21(markdown-it-mathjax3@4.3.2)(postcss@8.5.32)(tsx@4.20.6)(typescript@5.7.3)(yaml@2.9.1)
 
 packages:
+
+  '@automann/maple-mono-cn@7.9.2':
+    resolution: {integrity: sha512-eEq6Hv5ftprDyxSHgiA/kJsz1bYkP+DIVI/To6TBOX8WXhLIWpeYG/WXiZvGTucT82JtTqHZezyqfDcwFx5jdw==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@babel/helper-string-parser@7.29.11':
     resolution: {integrity: sha512-snZbO7MEDOof+hvNa97EjEY7qD7h2kwvQr5AJC3ZhQudKW5dnej6k3kP9NQV88hJwaS8vDqRLFo9rivLEhle2g==}
@@ -1250,6 +1258,8 @@ packages:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
 
 snapshots:
+
+  '@automann/maple-mono-cn@7.9.2': {}
 
   '@babel/helper-string-parser@7.29.11': {}
 
