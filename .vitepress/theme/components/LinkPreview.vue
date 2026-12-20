@@ -8,6 +8,7 @@ import {
   watch,
 } from "vue";
 import { useData, useRoute } from "vitepress";
+import { faviconCandidates } from "../../plugins/favicon";
 import type {
   LinkSummary,
   LinkSummaryIndex,
@@ -113,6 +114,8 @@ async function openFor(link: HTMLElement) {
   summary.value = null;
   imageLoaded.value = false;
   imageError.value = false;
+  faviconOverride.value = "";
+  faviconFailed.value = false;
   status.value = "loading";
   const ticket = ++requestTicket;
 
@@ -161,6 +164,8 @@ function dismiss() {
   summary.value = null;
   imageLoaded.value = false;
   imageError.value = false;
+  faviconOverride.value = "";
+  faviconFailed.value = false;
 }
 
 function isCoarsePointer() {
@@ -308,6 +313,8 @@ function onPanelToggle(event: Event) {
     summary.value = null;
     imageLoaded.value = false;
     imageError.value = false;
+    faviconOverride.value = "";
+    faviconFailed.value = false;
   }
 }
 
@@ -315,10 +322,31 @@ const siteLabel = computed(
   () => summary.value?.siteName || host.value || url.value,
 );
 
+const faviconOverride = ref("");
+const faviconFailed = ref(false);
+
+const faviconCandidatesList = computed(() =>
+  faviconCandidates(host.value, summary.value?.favicon ?? ""),
+);
+
 const faviconSrc = computed(() => {
-  if (summary.value?.favicon) return summary.value.favicon;
-  if (!host.value) return "";
-  return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host.value)}&sz=64`;
+  if (faviconOverride.value) return faviconOverride.value;
+  return faviconCandidatesList.value[0] ?? "";
+});
+
+function onFaviconError() {
+  const list = faviconCandidatesList.value;
+  const index = list.indexOf(faviconSrc.value);
+  const next = index >= 0 ? list[index + 1] : undefined;
+  if (next) faviconOverride.value = next;
+  else faviconFailed.value = true;
+}
+
+// The summary arrives asynchronously and may declare a better icon than the
+// provisional host guess; restart the chain from the top when that happens.
+watch(faviconCandidatesList, () => {
+  faviconOverride.value = "";
+  faviconFailed.value = false;
 });
 
 const displayUrl = computed(() => {
@@ -404,9 +432,12 @@ watch(
 
       <div slot="content" class="m3e-link-preview__body">
         <div class="m3e-link-preview__source">
-          <m3e-avatar class="m3e-link-preview__favicon" aria-hidden="true">
+          <m3e-avatar
+            v-if="faviconSrc && !faviconFailed"
+            class="m3e-link-preview__favicon"
+            aria-hidden="true"
+          >
             <img
-              v-if="faviconSrc"
               :src="faviconSrc"
               alt=""
               width="20"
@@ -414,9 +445,11 @@ watch(
               loading="lazy"
               decoding="async"
               referrerpolicy="no-referrer"
+              @error="onFaviconError"
             />
           </m3e-avatar>
           <span class="m3e-link-preview__site">{{ siteLabel }}</span>
+          <span class="m3e-link-preview__url" :title="url">{{ displayUrl }}</span>
         </div>
 
         <template v-if="status === 'ready' && summary">
@@ -465,7 +498,6 @@ watch(
         >
           <m3e-icon name="close"></m3e-icon>
         </m3e-icon-button>
-        <span class="m3e-link-preview__url" :title="url">{{ displayUrl }}</span>
         <m3e-button
           class="m3e-link-preview__jump"
           variant="filled"
@@ -554,6 +586,7 @@ watch(
   display: flex;
   align-items: center;
   gap: var(--md-sys-measurement-space75);
+  min-inline-size: 0;
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-label-medium-font-size);
   line-height: var(--md-sys-typescale-label-medium-line-height);
@@ -567,6 +600,8 @@ watch(
 }
 
 .m3e-link-preview__site {
+  flex: 0 1 auto;
+  min-inline-size: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -605,7 +640,7 @@ watch(
 
 .m3e-link-preview__actions[slot="actions"] {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: var(--md-sys-measurement-space100);
   inline-size: 100%;
@@ -617,15 +652,23 @@ watch(
   flex: none;
 }
 
+/* The URL sits after the site label, on the same line as the favicon and
+   title block; it truncates before the label does. */
 .m3e-link-preview__url {
   min-inline-size: 0;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   overflow: hidden;
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-label-small-font-size);
   line-height: var(--md-sys-typescale-label-small-line-height);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.m3e-link-preview__url::before {
+  margin-inline-end: var(--md-sys-measurement-space75);
+  color: var(--md-sys-color-outline);
+  content: "·";
 }
 
 .m3e-link-preview__jump {

@@ -872,12 +872,45 @@ body > .VPLocalSearchBox .excerpt mark {
   color: var(--md-sys-color-primary);
 }
 
-.vp-doc m3e-checkbox {
-  align-self: center;
-  inline-size: 1em;
-  block-size: 1em;
-  margin-inline-end: 8px;
+/* GFM task lists: the M3E checkbox owns a 40px state-layer box, so the host
+   must stay `fit-content` instead of being forced into a 1em square (which
+   made the shadow-DOM control overflow and sit on top of the next item).
+   Each item becomes a flex row so the checkbox and its label share a
+   baseline/centre line, and the disabled state keeps full-contrast colours. */
+.vp-doc ul.task-list-container {
+  padding-inline-start: 0;
+}
+
+.vp-doc li.task-list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-measurement-space50);
+}
+
+.vp-doc m3e-checkbox.task-list-item-checkbox {
+  --m3e-checkbox-container-size: 24px;
+  --m3e-checkbox-icon-size: 18px;
+  --m3e-checkbox-unselected-disabled-outline-color: var(
+    --md-sys-color-on-surface-variant
+  );
+  --m3e-checkbox-unselected-disabled-outline-opacity: 100%;
+  --m3e-checkbox-selected-disabled-container-color: var(
+    --md-sys-color-primary
+  );
+  --m3e-checkbox-selected-disabled-container-opacity: 100%;
+  --m3e-checkbox-selected-disabled-icon-color: var(--md-sys-color-on-primary);
+  --m3e-checkbox-selected-disabled-icon-opacity: 100%;
+
+  display: inline-flex;
+  flex: none;
+  margin: 0;
   vertical-align: middle;
+}
+
+.vp-doc .task-list-item-label {
+  /* m3e-checkbox dims its associated label inline when disabled; GFM task
+     lists are read-only, but the text should keep normal contrast. */
+  color: var(--md-sys-color-on-surface) !important;
 }
 
 /* GFM tables */

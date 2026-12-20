@@ -10,10 +10,14 @@ import { useRoute } from "vitepress";
  */
 const progress = ref(0);
 const visible = ref(false);
+/** True while the user is actively scrolling; goes false after a short idle. */
+const scrolling = ref(false);
 let target = 0;
 let displayed = 0;
 let frame: number | undefined;
 let consumers = 0;
+let idleTimer: ReturnType<typeof setTimeout> | undefined;
+const SCROLL_IDLE_MS = 420;
 let stopRouteWatch: (() => void) | undefined;
 let route: ReturnType<typeof useRoute> | undefined;
 
@@ -45,7 +49,17 @@ function tick() {
   frame = window.requestAnimationFrame(tick);
 }
 
+function markScrolling() {
+  scrolling.value = true;
+  if (idleTimer !== undefined) clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    scrolling.value = false;
+    idleTimer = undefined;
+  }, SCROLL_IDLE_MS);
+}
+
 function scheduleMeasure() {
+  markScrolling();
   target = readTarget();
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     if (frame !== undefined) window.cancelAnimationFrame(frame);
@@ -85,6 +99,9 @@ function uninstall() {
   stopRouteWatch = undefined;
   if (frame !== undefined) window.cancelAnimationFrame(frame);
   frame = undefined;
+  if (idleTimer !== undefined) clearTimeout(idleTimer);
+  idleTimer = undefined;
+  scrolling.value = false;
   window.removeEventListener("scroll", scheduleMeasure);
   window.removeEventListener("resize", scheduleMeasure);
 }
@@ -99,5 +116,5 @@ export function useReadingProgress() {
   onMounted(install);
   onBeforeUnmount(uninstall);
 
-  return { progress, visible };
+  return { progress, visible, scrolling };
 }

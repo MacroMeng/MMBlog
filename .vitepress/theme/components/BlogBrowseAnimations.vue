@@ -48,6 +48,19 @@ function syncMenus(browse: HTMLElement) {
   }
 }
 
+/**
+ * `<details>` flips its `open` attribute natively, and some browsers toggle it
+ * without a `class` mutation. Listen for `toggle` directly so the panel always
+ * gets the class that makes it visible.
+ */
+function onMenuToggle(event: Event) {
+  const menu = event.currentTarget as HTMLDetailsElement | null;
+  if (!menu) return;
+  const panel = menu.querySelector<HTMLElement>(".vp-blog-menu__panel");
+  if (!panel) return;
+  panel.classList.toggle("m3e-is-open", menu.open);
+}
+
 function enhanceBrowse(browse: HTMLElement) {
   if (observers.has(browse)) return;
 
@@ -62,6 +75,12 @@ function enhanceBrowse(browse: HTMLElement) {
   syncTabMask(tabs as HTMLElement);
   syncMenus(browse);
 
+  for (const menu of browse.querySelectorAll<HTMLDetailsElement>(
+    "details.vp-blog-menu",
+  )) {
+    menu.addEventListener("toggle", onMenuToggle);
+  }
+
   const observer = new MutationObserver(() => {
     if (tabs) syncTabMask(tabs);
     syncMenus(browse);
@@ -70,7 +89,7 @@ function enhanceBrowse(browse: HTMLElement) {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ["class"],
+    attributeFilter: ["class", "open"],
   });
   observers.set(browse, observer);
 }

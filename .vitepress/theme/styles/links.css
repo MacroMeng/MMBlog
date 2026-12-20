@@ -57,7 +57,8 @@
 }
 
 /* data-interwiki → Material Symbols glyph
-   Wikipedia: public · Qiuwen / BaiduBaike / CambridgeDict: menu_book · BingSearch: travel_explore */
+   Wikipedia: public · Qiuwen / BaiduBaike / CambridgeDict: menu_book
+   BingSearch: travel_explore · GitHub: code */
 .vp-doc a.m3e-interwiki[data-interwiki="Wikipedia"]::before {
   content: "public";
 }
@@ -76,6 +77,10 @@
 
 .vp-doc a.m3e-interwiki[data-interwiki="BingSearch"]::before {
   content: "travel_explore";
+}
+
+.vp-doc a.m3e-interwiki[data-interwiki="GitHub"]::before {
+  content: "code";
 }
 
 /* State layer on hover / focus / press. Kept in its own pseudo element so

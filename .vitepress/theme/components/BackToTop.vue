@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useReadingProgress } from "../composables/useReadingProgress";
 
-const { progress, visible } = useReadingProgress();
+const { progress, visible, scrolling } = useReadingProgress();
 
 function backToTop() {
   const reduceMotion = window.matchMedia(
@@ -16,7 +16,13 @@ function backToTop() {
 </script>
 
 <template>
-  <div class="m3e-back-to-top" :class="{ 'm3e-back-to-top--visible': visible }">
+  <div
+    class="m3e-back-to-top"
+    :class="{
+      'm3e-back-to-top--visible': visible,
+      'm3e-back-to-top--scrolling': scrolling,
+    }"
+  >
     <!-- Wavy circular reading-progress ring, rendered as the button outline. -->
     <m3e-circular-progress-indicator
       class="m3e-back-to-top__ring"
@@ -75,6 +81,13 @@ function backToTop() {
   --m3e-progress-indicator-track-color: var(
     --md-sys-color-surface-container-highest
   );
+  /* Keep the ring flat while the page is at rest. The wavy shape only
+     animates during an actual scroll, so the FAB does not wobble on its own. */
+  --m3e-circular-wavy-progress-indicator-amplitude: 0px;
+}
+
+.m3e-back-to-top--scrolling .m3e-back-to-top__ring {
+  --m3e-circular-wavy-progress-indicator-amplitude: 1.6px;
 }
 
 .m3e-back-to-top__button {

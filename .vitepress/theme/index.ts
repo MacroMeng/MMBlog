@@ -58,6 +58,7 @@ import SocialLinks from "./components/SocialLinks.vue";
 import { ensureM3ETheme } from "./utils/ensureM3ETheme";
 import { installM3ERouter } from "./utils/installM3ERouter";
 import { installOutlineScrollLock } from "./utils/installOutlineScrollLock";
+import { installLinkFavicons } from "./utils/installLinkFavicons";
 
 const mathElements = new Set([
   "math",
@@ -112,6 +113,7 @@ export default {
     if (typeof document !== "undefined") {
       installM3ERouter(router);
       installOutlineScrollLock();
+      installLinkFavicons();
     }
     app.component("PostCard", PostCard);
     app.component("ProfileCard", ProfileCard);

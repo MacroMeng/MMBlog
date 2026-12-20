@@ -311,11 +311,14 @@ function statShape(stat: { shape?: M3EShapeName }, index: number) {
     var(--md-sys-measurement-space100);
 }
 
+/* Landscape: the three stat cards keep the staggered two-column rhythm
+   (top-left, top-right pushed down, bottom centred). Portrait switches them
+   to a single horizontal row (see the orientation query below). */
 .hero__aside {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  gap: var(--md-sys-measurement-space150) var(--md-sys-measurement-space150);
+  gap: var(--md-sys-measurement-space150) var(--md-sys-measurement-space200);
   min-inline-size: 0;
 }
 
@@ -337,15 +340,21 @@ function statShape(stat: { shape?: M3EShapeName }, index: number) {
 }
 
 .hero__aside > .stat-card:nth-child(1) {
-  --stat-rotate: -2.2deg;
+  --stat-rotate: -2.4deg;
 }
 
 .hero__aside > .stat-card:nth-child(2) {
-  --stat-rotate: 1.6deg;
+  --stat-rotate: 2deg;
+
+  margin-block-start: var(--md-sys-measurement-space400);
 }
 
 .hero__aside > .stat-card:nth-child(3) {
-  --stat-rotate: -1.4deg;
+  --stat-rotate: -1.2deg;
+
+  grid-column: 1 / -1;
+  justify-self: center;
+  inline-size: calc(50% - var(--md-sys-measurement-space100));
 }
 
 .stat-card__shape {
@@ -477,7 +486,12 @@ function statShape(stat: { shape?: M3EShapeName }, index: number) {
   margin-block-end: var(--md-sys-measurement-space300);
 }
 
-.section__heading h2,
+.section__heading h2 {
+  /* The eyebrow sits right above the title; 4px read as a collision. Match
+     the about block's 16px eyebrow → title gap so every home section agrees. */
+  margin: var(--md-sys-measurement-space200) 0 0;
+}
+
 .home-about h2 {
   margin: var(--md-sys-measurement-space50) 0 0;
   color: var(--md-sys-color-on-surface);
@@ -495,6 +509,9 @@ function statShape(stat: { shape?: M3EShapeName }, index: number) {
 .post-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Keep cards at their natural height: when two cards in a row have
+     different content, do not stretch the shorter one to fill the row. */
+  align-items: start;
   gap: var(--md-sys-measurement-space200);
 }
 
@@ -599,17 +616,32 @@ function statShape(stat: { shape?: M3EShapeName }, index: number) {
   }
 }
 
-@media (max-width: 420px) {
-  /* Keep the three stat cards from crowding on the smallest screens: stack
-     them so the values and labels stay readable. */
+/* Portrait: the three stat cards sit in one horizontal row, evenly sized.
+   This covers both phones and narrow desktop windows; landscape restores
+   the staggered layout above. */
+@media (orientation: portrait) {
   .hero__aside {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--md-sys-measurement-space100);
     max-inline-size: none;
   }
 
-  .hero__aside > .stat-card:nth-child(2),
+  .hero__aside > .stat-card:nth-child(1) {
+    --stat-rotate: -2.2deg;
+  }
+
+  .hero__aside > .stat-card:nth-child(2) {
+    --stat-rotate: 1.6deg;
+
+    margin-block-start: 0;
+  }
+
   .hero__aside > .stat-card:nth-child(3) {
-    --stat-rotate: 0deg;
+    --stat-rotate: -1.4deg;
+
+    grid-column: auto;
+    justify-self: stretch;
+    inline-size: 100%;
   }
 }
 

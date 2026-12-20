@@ -17,6 +17,7 @@ export const interwikiMap: Record<string, (t: string) => string> = {
   CambridgeDict: (t) =>
     `https://dictionary.cambridge.org/dictionary/english-chinese-simplified/${enc(t.trim().toLowerCase().replace(/\s+/g, "-"))}`,
   BingSearch: (t) => `https://www.bing.com/search?q=${enc(t.trim())}`,
+  GitHub: (t) => `https://github.com/${t.trim()}`,
 };
 
 /** Material Symbols glyph shown before an interwiki link, keyed by data-interwiki (see links.css). */
@@ -26,9 +27,17 @@ export const interwikiIcons: Record<string, string> = {
   BaiduBaike: "menu_book",
   CambridgeDict: "menu_book",
   BingSearch: "travel_explore",
+  GitHub: "code",
 };
 
-const RE = /^\[\[([A-Za-z][A-Za-z0-9]*):([^\[\]|\n]+)(?:\|([^\[\]\n]+))?\]\]/;
+/**
+ * `[[Namespace:Content]]`, optionally followed by a display label. Both the
+ * original `|display` form and the `:display` form are accepted; when no
+ * label is given the link text is the Content part, e.g.
+ * `[[GitHub:unnuTechnology/M33EBlog]]` → "unnuTechnology/M33EBlog".
+ */
+const RE =
+  /^\[\[([A-Za-z][A-Za-z0-9]*):([^\[\]|\n]+?)(?:(?:\||:)([^\[\]\n]+?))?\]\]/;
 
 export function interwiki(md: MarkdownIt) {
   md.inline.ruler.before("link", "interwiki", (state, silent) => {

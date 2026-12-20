@@ -113,7 +113,8 @@ const dateLine = computed(() => formatPostDate(props.post.date));
   --m3e-filled-card-hover-container-elevation: var(--md-sys-elevation-level2);
 
   display: block;
-  block-size: 100%;
+  /* Natural height: the grid aligns cards to the top instead of stretching
+     them to the tallest card in the row. */
   color: var(--md-sys-color-on-surface);
 }
 

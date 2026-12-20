@@ -1,4 +1,7 @@
 import type MarkdownIt from "markdown-it";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { faviconCandidates } from "./favicon.ts";
 
 const EXTERNAL_URL = /^https?:\/\//i;
 
@@ -16,6 +19,37 @@ function hostnameOf(href: string): string {
   } catch {
     return "";
   }
+}
+
+/**
+ * The build-time summary index records the icon each page declares in its own
+ * `<link rel="icon">`. Reading it here keeps the inline favicon identical to
+ * the one shown in the hover preview card, instead of guessing a third-party
+ * favicon service. The index is optional: `pnpm dev` and tests still work when
+ * it has not been generated yet.
+ */
+let declaredFavicons: Map<string, string> | undefined;
+
+function readDeclaredFavicons(): Map<string, string> {
+  if (declaredFavicons) return declaredFavicons;
+  const map = new Map<string, string>();
+  try {
+    const index = JSON.parse(
+      readFileSync(
+        resolve(process.cwd(), "docs/public/link-summaries.json"),
+        "utf8",
+      ),
+    ) as {
+      summaries?: Record<string, { favicon?: string }>;
+    };
+    for (const [url, summary] of Object.entries(index.summaries ?? {})) {
+      if (summary?.favicon) map.set(url, summary.favicon);
+    }
+  } catch {
+    // No summary index yet: fall back to <origin>/favicon.ico + DuckDuckGo.
+  }
+  declaredFavicons = map;
+  return map;
 }
 
 /**
@@ -67,14 +101,16 @@ export function linkDecorator(md: MarkdownIt) {
         open.attrSet("data-link-preview", href);
         if (host) open.attrSet("data-link-preview-host", host);
 
-        const favicon = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(
-          host || "example.com",
-        )}&sz=64`;
+        const declared = readDeclaredFavicons().get(href);
+        const [favicon = "", ...fallbacks] = faviconCandidates(host, declared);
+        const fallbackAttr = fallbacks.length
+          ? ` data-favicon-fallbacks="${escapeAttr(fallbacks.join("|"))}"`
+          : "";
 
         const before = new state.Token("html_inline", "", 0);
         before.content =
           `<m3e-avatar class="m3e-link__favicon" aria-hidden="true">` +
-          `<img src="${escapeAttr(favicon)}" alt="" width="16" height="16" loading="lazy" decoding="async" referrerpolicy="no-referrer" />` +
+          `<img src="${escapeAttr(favicon)}"${fallbackAttr} alt="" width="16" height="16" loading="lazy" decoding="async" referrerpolicy="no-referrer" />` +
           `</m3e-avatar><span class="m3e-link__label">`;
 
         const after = new state.Token("html_inline", "", 0);

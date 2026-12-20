@@ -14,6 +14,7 @@ import type {
   LinkSummary,
   LinkSummaryPayload,
 } from "../theme/types/link-summary.ts";
+import { siteFaviconUrl } from "./favicon.ts";
 
 const FETCH_TIMEOUT_MS = 8_000;
 const MAX_HTML_CHARS = 512 * 1024;
@@ -161,11 +162,9 @@ export function parseLinkSummary(html: string, pageUrl: string): LinkSummary {
   );
   const imageAlt = clean(first("og:image:alt", "twitter:image:alt"));
   const siteName = clean(first("og:site_name", "application-name")) || pageHost;
-  const favicon =
-    absoluteUrl(iconHref, pageUrl) ||
-    (pageHost
-      ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(pageHost)}&sz=64`
-      : "");
+  // The page's own <link rel="icon"> first; otherwise the conventional
+  // <origin>/favicon.ico. Google's s2 service is never used (see favicon.ts).
+  const favicon = absoluteUrl(iconHref, pageUrl) || siteFaviconUrl(pageHost);
   const url =
     absoluteUrl(first("og:url"), pageUrl) ||
     absoluteUrl(canonicalHref, pageUrl) ||

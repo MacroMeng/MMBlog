@@ -193,6 +193,10 @@ check(
   post.includes("markdown-alert-warning") &&
     post.includes("markdown-alert-title"),
 );
+const wikilinkerSource = readFileSync(
+  join(root, ".vitepress/plugins/wikilinker.ts"),
+  "utf8",
+);
 check(
   "interwiki syntax plugin and its Material styling are wired in",
   existsSync(join(root, ".vitepress/plugins/wikilinker.ts")) &&
@@ -201,9 +205,15 @@ check(
     ) &&
     cssSource.includes(".m3e-interwiki") &&
     cssSource.includes("color: var(--md-sys-color-primary)") &&
-    ["public", "menu_book", "travel_explore"].every((name) =>
+    ["public", "menu_book", "travel_explore", "code"].every((name) =>
       cssSource.includes(`content: "${name}"`),
     ),
+);
+check(
+  "GitHub wikilinks map owner/repo and the display label is optional",
+  wikilinkerSource.includes("GitHub:") &&
+    wikilinkerSource.includes("https://github.com/") &&
+    wikilinkerSource.includes("(?:(?:\\||:)([^\\[\\]\\n]+?))?"),
 );
 check(
   "external links are decorated with favicon + arrow_outward + data-link-preview",
@@ -292,9 +302,29 @@ check(
     linkPreviewSource.includes("touchOpened"),
 );
 check(
-  "the preview card's URL and go button share a bottom edge",
-  /align-items:\s*flex-end/.test(linkPreviewSource) &&
-    linkPreviewSource.includes("m3e-link-preview__url"),
+  "the preview card's URL sits after the favicon and site label, on one row",
+  linkPreviewSource.includes("m3e-link-preview__url") &&
+    linkPreviewSource.includes("m3e-link-preview__site") &&
+    linkPreviewSource.includes("m3e-link-preview__source") &&
+    !/m3e-link-preview__actions[^}]*m3e-link-preview__url/s.test(
+      linkPreviewSource,
+    ),
+);
+check(
+  "inline link favicons never use Google's s2 endpoint",
+  !post.includes("google.com/s2/favicons") &&
+    !post.includes("gstatic.com/favicon") &&
+    existsSync(join(root, ".vitepress/plugins/favicon.ts")) &&
+    readFileSync(join(root, ".vitepress/plugins/favicon.ts"), "utf8").includes(
+      "icons.duckduckgo.com",
+    ) &&
+    existsSync(join(root, ".vitepress/theme/utils/installLinkFavicons.ts")),
+);
+check(
+  "the preview card falls back through the same favicon candidate chain",
+  linkPreviewSource.includes("faviconCandidates") &&
+    linkPreviewSource.includes("onFaviconError") &&
+    linkPreviewSource.includes("faviconFailed"),
 );
 check(
   "smooth anchor scrolling pins the clicked outline entry until the glide settles",
@@ -502,7 +532,10 @@ check(
   ).includes("m3e-checkbox") &&
     readFileSync(join(root, ".vitepress/theme/index.ts"), "utf8").includes(
       "@m3e/web/checkbox",
-    ),
+    ) &&
+    cssSource.includes("ul.task-list-container") &&
+    cssSource.includes("m3e-checkbox.task-list-item-checkbox") &&
+    cssSource.includes(".task-list-item-label"),
 );
 
 check(
@@ -546,10 +579,12 @@ check(
 );
 
 check(
-  "blog cards keep natural banner ratios in a masonry list",
+  "blog cards use the home PostCard look in a masonry list with uniform gaps",
   cssSource.includes("column-count: 3") &&
-    cssSource.includes("aspect-ratio: auto") &&
-    cssSource.includes("break-inside: avoid"),
+    cssSource.includes("break-inside: avoid") &&
+    cssSource.includes("aspect-ratio: 16 / 9") &&
+    cssSource.includes("margin-block-end: var(--md-sys-measurement-space250)") &&
+    /vp-blog-card__image img[^}]*margin: 0/s.test(cssSource),
 );
 
 check(

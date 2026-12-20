@@ -18,6 +18,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import MarkdownIt from "markdown-it";
 import { requestLinkSummary } from "../.vitepress/plugins/link-summary.ts";
+import { isGoogleFavicon, siteFaviconUrl } from "../.vitepress/plugins/favicon.ts";
 import { interwiki } from "../.vitepress/plugins/wikilinker.ts";
 import type {
   LinkSummary,
@@ -96,8 +97,19 @@ for (const url of links) {
       cache.entries[url] = { fetchedAt: new Date().toISOString(), payload };
     else if (cached) payload = cached.payload; // keep the last known good summary
   }
-  if (payload.ok) summaries[url] = payload.summary;
-  else failures[url] = payload.error;
+  if (payload.ok) {
+    // Older cache entries stored a Google s2 favicon; rewrite them to the
+    // page's own root icon so the published index never points at s2.
+    const summary = { ...payload.summary };
+    if (isGoogleFavicon(summary.favicon)) {
+      try {
+        summary.favicon = siteFaviconUrl(new URL(url).hostname);
+      } catch {
+        summary.favicon = "";
+      }
+    }
+    summaries[url] = summary;
+  } else failures[url] = payload.error;
 }
 
 const index: LinkSummaryIndex = {
