@@ -883,8 +883,17 @@ body > .VPLocalSearchBox .excerpt mark {
 
 .vp-doc li.task-list-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--md-sys-measurement-space50);
+}
+
+/* A nested task list belongs on its own line under the parent label, not
+   beside it as another flex item. */
+.vp-doc li.task-list-item > ul.task-list-container {
+  flex: 0 0 100%;
+  margin-block: var(--md-sys-measurement-space50) 0;
+  padding-inline-start: var(--md-sys-measurement-space300);
 }
 
 .vp-doc m3e-checkbox.task-list-item-checkbox {
