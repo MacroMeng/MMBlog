@@ -472,10 +472,16 @@ function statShape(stat: { shape?: M3EShapeName }, index: number) {
 .section {
   max-inline-size: var(--m3e-home-max-inline);
   margin-inline: auto;
-  /* No top padding: the Hero's own bottom padding (space800) is the visual
-     gap, keeping the Hero → latest-section distance equal to the Hero's
-     bottom edge spacing. */
+  /* The Hero's own bottom padding (space800) is the visual gap; sections
+     that follow a bordered hero add their own top padding below. */
   padding: 0 var(--m3e-home-edge-inline) 0;
+}
+
+/* The latest section sits right under the Hero's bottom border. The Hero's
+   bottom padding alone read as too tight against the heading block, so the
+   section adds a full spacing step of its own. */
+.home-posts {
+  padding-block-start: var(--md-sys-measurement-space700);
 }
 
 .section__heading {
@@ -506,13 +512,19 @@ function statShape(stat: { shape?: M3EShapeName }, index: number) {
   letter-spacing: var(--md-sys-typescale-headline-large-tracking);
 }
 
+/* Masonry: CSS multi-columns let each card keep its natural height and
+   stagger cards of different heights instead of aligning them into rows.
+   The column gap matches the card's block-end margin (20px) so vertical and
+   horizontal rhythm agree, mirroring the blog listing. */
 .post-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  /* Keep cards at their natural height: when two cards in a row have
-     different content, do not stretch the shorter one to fill the row. */
-  align-items: start;
-  gap: var(--md-sys-measurement-space200);
+  display: block;
+  column-count: 3;
+  column-gap: var(--md-sys-measurement-space250);
+}
+
+.post-grid > * {
+  break-inside: avoid;
+  margin-block-end: var(--md-sys-measurement-space250);
 }
 
 .empty-state {
@@ -574,9 +586,15 @@ function statShape(stat: { shape?: M3EShapeName }, index: number) {
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1180px) {
   .post-grid {
-    grid-template-columns: 1fr;
+    column-count: 2;
+  }
+}
+
+@media (max-width: 720px) {
+  .post-grid {
+    column-count: 1;
   }
 }
 
@@ -595,7 +613,13 @@ function statShape(stat: { shape?: M3EShapeName }, index: number) {
   }
 
   .section {
-    padding: 0 var(--m3e-home-edge-inline) 0;
+    padding-inline: var(--m3e-home-edge-inline);
+  }
+
+  /* Keep the Hero → latest breathing room on phones too (the mobile
+     `.section` rule above must not wipe out the block padding). */
+  .home-posts {
+    padding-block-start: var(--md-sys-measurement-space500);
   }
 
   .section__heading {

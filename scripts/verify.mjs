@@ -311,6 +311,98 @@ check(
     ),
 );
 check(
+  "the preview jump action is a pure arrow_forward icon button without text",
+  /<m3e-icon-button[\s\S]*?class="m3e-link-preview__jump"[\s\S]*?<m3e-icon name="arrow_forward">/.test(
+    linkPreviewSource,
+  ) &&
+    linkPreviewSource.includes(":aria-label=\"`前往 ${host || url}`\"") &&
+    linkPreviewSource.includes('title="前往"') &&
+    /<m3e-icon-button[\s\S]*?class="m3e-link-preview__jump"[\s\S]*?>\s*<m3e-icon name="arrow_forward"><\/m3e-icon>\s*<\/m3e-icon-button>/.test(
+      linkPreviewSource,
+    ) &&
+    !/<m3e-button[\s\S]{0,300}?m3e-link-preview__jump/.test(linkPreviewSource),
+);
+check(
+  "the preview panel is clamped inside the viewport on narrow screens",
+  linkPreviewSource.includes("VIEWPORT_MARGIN = 16") &&
+    linkPreviewSource.includes("function clampPanel()") &&
+    linkPreviewSource.includes(":popover-open") &&
+    linkPreviewSource.includes('window.addEventListener("resize", clampPanel)') &&
+    linkPreviewSource.includes("new ResizeObserver") &&
+    linkPreviewSource.includes("panelResizeObserver?.disconnect()"),
+);
+check(
+  "home recent posts are a CSS-columns masonry instead of a grid",
+  /\.post-grid\s*\{[^}]*column-count:\s*3/s.test(cssSource) &&
+    /\.post-grid\s*>\s*\*\s*\{[^}]*break-inside:\s*avoid/s.test(cssSource) &&
+    /\.post-grid\s*\{[^}]*column-gap:\s*var\(--md-sys-measurement-space250\)/s.test(
+      cssSource,
+    ) &&
+    !/\.post-grid\s*\{[^}]*grid-template-columns/s.test(cssSource) &&
+    /@media \(max-width: 1180px\)\s*\{\s*\.post-grid\s*\{[^}]*column-count:\s*2/s.test(
+      cssSource,
+    ) &&
+    /@media \(max-width: 720px\)\s*\{\s*\.post-grid\s*\{[^}]*column-count:\s*1/s.test(
+      cssSource,
+    ) &&
+    !/\.is-featured\s*\{[^}]*grid-column:\s*span 2/s.test(cssSource),
+);
+check(
+  "the latest section keeps a clear gap below the hero border",
+  /\.home-posts\s*\{[^}]*padding-block-start:\s*var\(--md-sys-measurement-space700\)/s.test(
+    cssSource,
+  ) &&
+    /@media \(max-width: 560px\)[\s\S]*?\.home-posts\s*\{[^}]*padding-block-start:\s*var\(--md-sys-measurement-space500\)/s.test(
+      cssSource,
+    ),
+);
+check(
+  "callout text and links inherit the variant's on-container colour",
+  /\.vp-doc m3e-callout\[variant="primary"\]\s*\{[^}]*--m3e-callout-link-color:\s*var\(--md-sys-color-on-primary-container\)/s.test(
+    cssSource,
+  ) &&
+    /\.vp-doc m3e-callout\[variant="secondary"\]\s*\{[^}]*--m3e-callout-link-color:\s*var\(--md-sys-color-on-secondary-container\)/s.test(
+      cssSource,
+    ) &&
+    /\.vp-doc m3e-callout\[variant="tertiary"\]\s*\{[^}]*--m3e-callout-link-color:\s*var\(--md-sys-color-on-tertiary-container\)/s.test(
+      cssSource,
+    ) &&
+    /\.vp-doc m3e-callout\[variant="error"\]\s*\{[^}]*--m3e-callout-link-color:\s*var\(--md-sys-color-on-error-container\)/s.test(
+      cssSource,
+    ) &&
+    /\.vp-doc m3e-callout p,\s*\.vp-doc m3e-callout li,\s*\.vp-doc m3e-callout strong[\s\S]*?\{[^}]*color:\s*inherit/s.test(
+      cssSource,
+    ) &&
+    /\.vp-doc m3e-callout a,\s*\.vp-doc m3e-callout\.custom-block a\s*\{[^}]*color:\s*var\(--m3e-callout-link-color\)/s.test(
+      cssSource,
+    ) &&
+    /\.vp-doc m3e-callout a:hover,\s*\.vp-doc m3e-callout\.custom-block a:hover\s*\{[^}]*opacity:\s*1/s.test(
+      cssSource,
+    ),
+);
+check(
+  "VitePress container chrome is reset on callout hosts",
+  /\.vp-doc m3e-callout\.custom-block\s*\{[^}]*padding:\s*0/s.test(cssSource) &&
+    /\.vp-doc m3e-callout\.custom-block\s*\{[^}]*border:\s*0/s.test(
+      cssSource,
+    ) &&
+    /\.vp-doc m3e-callout\.custom-block\s*\{[^}]*background:\s*transparent/s.test(
+      cssSource,
+    ) &&
+    /\.vp-doc m3e-callout :not\(pre\) > code,\s*\.vp-doc m3e-callout\.custom-block :not\(pre\) > code\s*\{[^}]*background:\s*var\(--md-sys-color-surface-container-high\)/s.test(
+      cssSource,
+    ),
+);
+check(
+  "container titles render in isolation from the blog plugin byline/nav",
+  readFileSync(join(root, ".vitepress/plugins/md-components.ts"), "utf8").includes(
+    "function titleEnv(env: any)",
+  ) &&
+    readFileSync(join(root, ".vitepress/plugins/md-components.ts"), "utf8").includes(
+      "md.renderInline(md.utils.escapeHtml(title), titleEnv(env))",
+    ),
+);
+check(
   "inline link favicons never use Google's s2 endpoint",
   !post.includes("google.com/s2/favicons") &&
     !post.includes("gstatic.com/favicon") &&
@@ -643,6 +735,20 @@ check(
     ).includes("/licenses/") &&
     cssSource.includes(".license-card__inner") &&
     existsSync(join(root, "docs/public/licenses/cc.svg")),
+);
+
+check(
+  "the licence icon wrapper hugs its marks instead of a fixed 48px box",
+  /\.license-card__icons\s*\{[^}]*inline-size:\s*fit-content/s.test(
+    cssSource,
+  ) &&
+    /\.license-card__icons\s*\{[^}]*padding:\s*var\(--md-sys-measurement-space150\)/s.test(
+      cssSource,
+    ) &&
+    !/\.license-card__icons\s*\{[^}]*inline-size:\s*48px/s.test(cssSource) &&
+    !/\.license-card__icons\s*\{[^}]*block-size:\s*48px/s.test(cssSource) &&
+    /\.license-card__cc-icon\s*\{[^}]*flex:\s*none/s.test(cssSource) &&
+    /\.license-card__icon\s*\{[^}]*background:\s*transparent/s.test(cssSource),
 );
 
 check(

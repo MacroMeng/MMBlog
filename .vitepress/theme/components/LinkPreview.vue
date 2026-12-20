@@ -23,6 +23,9 @@ const SHOW_DELAY = 140;
 const HIDE_DELAY = 120;
 const COARSE_POINTER_QUERY = "(hover: none), (pointer: coarse)";
 const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
+// Breathing room between the panel and the viewport edge, matching the
+// `calc(100vw - 2rem)` width cap below.
+const VIEWPORT_MARGIN = 16;
 
 const { site } = useData();
 const route = useRoute();
@@ -39,6 +42,8 @@ let activeLink: HTMLElement | null = null;
 let showTimer: ReturnType<typeof setTimeout> | undefined;
 let hideTimer: ReturnType<typeof setTimeout> | undefined;
 let requestTicket = 0;
+let panelObserver: MutationObserver | undefined;
+let panelResizeObserver: ResizeObserver | undefined;
 // True while the card was opened by a touch tap, so it stays open until the
 // user taps elsewhere, the card itself or presses Escape.
 let touchOpened = false;
@@ -123,6 +128,7 @@ async function openFor(link: HTMLElement) {
   const element = panel.value as any;
   if (ticket !== requestTicket) return;
   await element?.show?.(link);
+  clampPanel();
 
   const result = await loadSummary(url.value);
   if (ticket !== requestTicket) return;
@@ -134,8 +140,10 @@ async function openFor(link: HTMLElement) {
   }
   await nextTick();
   // Re-measure after the async body arrives: the panel may need to flip.
-  if (ticket === requestTicket && activeLink === link)
+  if (ticket === requestTicket && activeLink === link) {
     await element?.show?.(link);
+    clampPanel();
+  }
 }
 
 function scheduleShow(link: HTMLElement) {
@@ -318,6 +326,70 @@ function onPanelToggle(event: Event) {
   }
 }
 
+/**
+ * Keeps the floating panel inside the viewport.
+ *
+ * `m3e-floating-panel` positions itself with floating-ui's `inline` + `flip`
+ * middleware only — it never passes `shift`, so a link near the right edge on
+ * a narrow screen lets the panel hang off-screen. The panel writes its
+ * position as inline `left`/`top` (or `right` in RTL), so we clamp those
+ * values here after every positioning pass. `offsetWidth`/`offsetHeight` are
+ * layout sizes, unaffected by the open animation's `scaleY`.
+ */
+function clampPanel() {
+  const element = panel.value as HTMLElement | null;
+  if (!element || !element.matches?.(":popover-open")) return;
+  if (typeof window === "undefined") return;
+
+  const width = element.offsetWidth;
+  const height = element.offsetHeight;
+  const maxLeft = Math.max(
+    VIEWPORT_MARGIN,
+    window.innerWidth - width - VIEWPORT_MARGIN,
+  );
+  const maxTop = Math.max(
+    VIEWPORT_MARGIN,
+    window.innerHeight - height - VIEWPORT_MARGIN,
+  );
+
+  const left = Number.parseFloat(element.style.left);
+  if (Number.isFinite(left)) {
+    const clamped = Math.min(Math.max(left, VIEWPORT_MARGIN), maxLeft);
+    if (clamped !== left) element.style.left = `${clamped}px`;
+  }
+
+  const right = Number.parseFloat(element.style.right);
+  if (Number.isFinite(right)) {
+    const clamped = Math.min(Math.max(right, VIEWPORT_MARGIN), maxLeft);
+    if (clamped !== right) element.style.right = `${clamped}px`;
+  }
+
+  const top = Number.parseFloat(element.style.top);
+  if (Number.isFinite(top)) {
+    const clamped = Math.min(Math.max(top, VIEWPORT_MARGIN), maxTop);
+    if (clamped !== top) element.style.top = `${clamped}px`;
+  }
+}
+
+function observePanel() {
+  panelObserver?.disconnect();
+  panelResizeObserver?.disconnect();
+  if (!panel.value) return;
+  if (typeof MutationObserver !== "undefined") {
+    panelObserver = new MutationObserver(() => clampPanel());
+    panelObserver.observe(panel.value, {
+      attributes: true,
+      attributeFilter: ["style"],
+    });
+  }
+  // The summary, image and loading bar change the panel's height after it has
+  // been placed; re-clamp whenever its size changes.
+  if (typeof ResizeObserver !== "undefined") {
+    panelResizeObserver = new ResizeObserver(() => clampPanel());
+    panelResizeObserver.observe(panel.value);
+  }
+}
+
 const siteLabel = computed(
   () => summary.value?.siteName || host.value || url.value,
 );
@@ -367,6 +439,8 @@ onMounted(() => {
   document.addEventListener("focusin", onFocusIn);
   document.addEventListener("focusout", onFocusOut);
   document.addEventListener("keydown", onKeydown);
+  window.addEventListener("resize", clampPanel);
+  observePanel();
 });
 
 onBeforeUnmount(() => {
@@ -377,6 +451,11 @@ onBeforeUnmount(() => {
   document.removeEventListener("focusin", onFocusIn);
   document.removeEventListener("focusout", onFocusOut);
   document.removeEventListener("keydown", onKeydown);
+  window.removeEventListener("resize", clampPanel);
+  panelObserver?.disconnect();
+  panelObserver = undefined;
+  panelResizeObserver?.disconnect();
+  panelResizeObserver = undefined;
   dismiss();
 });
 
@@ -498,18 +577,19 @@ watch(
         >
           <m3e-icon name="close"></m3e-icon>
         </m3e-icon-button>
-        <m3e-button
+        <m3e-icon-button
           class="m3e-link-preview__jump"
           variant="filled"
           size="small"
           :href="url"
           target="_blank"
           rel="noopener noreferrer"
+          :aria-label="`前往 ${host || url}`"
+          title="前往"
           @click="dismiss"
         >
-          前往
-          <m3e-icon slot="trailing-icon" name="arrow_outward"></m3e-icon>
-        </m3e-button>
+          <m3e-icon name="arrow_forward"></m3e-icon>
+        </m3e-icon-button>
       </div>
     </m3e-card>
   </m3e-floating-panel>

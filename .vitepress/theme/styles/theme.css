@@ -1030,14 +1030,64 @@ samp,
 }
 
 /* Callouts: VitePress `:::` containers + GitHub `> [!WARNING]` alerts.
-   Both now render as `m3e-callout`, which owns the surface, accent and
-   typography in its shadow DOM. This block only tunes the surrounding
-   light-DOM chrome: spacing, content typography and nested elements.
-   M3 has no warning role, so warning/caution use the error pair. */
+   Both render as `m3e-callout`, which owns the surface, accent and typography
+   in its shadow DOM. This block tunes the surrounding light-DOM chrome:
+   spacing, content typography and nested elements.
+   M3 has no warning role, so warning/caution use the error pair.
+
+   Readability contract: the shadow `.content` and label slots already paint
+   text with the variant's `on-*-container` role. The article rules above
+   (`.vp-doc p`, `.vp-doc li`, `.vp-doc strong`, `.vp-doc a`) are more specific
+   than inherited colour, so inside a callout they must be reset to inherit —
+   otherwise body copy and bold text render `on-surface` on a
+   `tertiary-container` / `error-container` surface, which is unreadable in
+   dark mode (on-surface #eae3ef on tertiary-container #f4bfe3 is 1.25:1).
+   Links inside a callout take the variant's on-container colour instead of
+   `primary`, because `primary` on those surfaces also falls below AA
+   (dark tertiary 1.09:1, light error 2.39:1). The `surface` variant (used by
+   `::: details`) keeps `primary` links, which pass on `surface-container`. */
 
 .vp-doc m3e-callout {
+  --m3e-callout-link-color: var(--md-sys-color-on-surface);
   margin-block: var(--md-sys-measurement-space300);
+  color: var(--md-sys-color-on-surface);
   font-size: var(--md-sys-typescale-body-medium-font-size);
+}
+
+/* `:::` containers arrive with VitePress' `.custom-block` class on the host,
+   which adds its own border, radius, padding and background on top of the
+   shadow `.base`. Strip that chrome so the component owns the box once. */
+.vp-doc m3e-callout.custom-block {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  line-height: inherit;
+}
+
+.vp-doc m3e-callout[variant="primary"] {
+  --m3e-callout-link-color: var(--md-sys-color-on-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.vp-doc m3e-callout[variant="secondary"] {
+  --m3e-callout-link-color: var(--md-sys-color-on-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.vp-doc m3e-callout[variant="tertiary"] {
+  --m3e-callout-link-color: var(--md-sys-color-on-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+}
+
+.vp-doc m3e-callout[variant="error"] {
+  --m3e-callout-link-color: var(--md-sys-color-on-error-container);
+  color: var(--md-sys-color-on-error-container);
+}
+
+.vp-doc m3e-callout[variant="surface"] {
+  --m3e-callout-link-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-surface);
 }
 
 .vp-doc m3e-callout > :first-child {
@@ -1046,6 +1096,17 @@ samp,
 
 .vp-doc m3e-callout > :last-child {
   margin-block-end: 0;
+}
+
+/* Let the variant colour flow from the shadow content into the slotted body. */
+.vp-doc m3e-callout p,
+.vp-doc m3e-callout li,
+.vp-doc m3e-callout strong,
+.vp-doc m3e-callout em,
+.vp-doc m3e-callout del,
+.vp-doc m3e-callout s,
+.vp-doc m3e-callout blockquote {
+  color: inherit;
 }
 
 .vp-doc m3e-callout p {
@@ -1065,12 +1126,73 @@ samp,
   margin-block-start: 6px;
 }
 
-.vp-doc m3e-callout blockquote {
-  margin-block: var(--md-sys-measurement-space150);
+.vp-doc m3e-callout li::marker {
+  color: currentcolor;
 }
 
-.vp-doc m3e-callout a {
+.vp-doc m3e-callout blockquote {
+  margin-block: var(--md-sys-measurement-space150);
+  border-inline-start-color: currentcolor;
+  background: color-mix(in srgb, currentcolor 8%, transparent);
+}
+
+.vp-doc m3e-callout blockquote > p {
+  color: inherit;
+}
+
+.vp-doc m3e-callout a,
+.vp-doc m3e-callout.custom-block a {
+  color: var(--m3e-callout-link-color);
   font-weight: 600;
+  text-decoration-color: color-mix(in srgb, currentcolor 55%, transparent);
+}
+
+.vp-doc m3e-callout a:hover,
+.vp-doc m3e-callout.custom-block a:hover {
+  color: var(--m3e-callout-link-color);
+  /* VitePress' `.custom-block a:hover` dims links to 0.75 opacity; keep the
+     full on-container contrast instead. */
+  opacity: 1;
+  text-decoration-color: currentcolor;
+}
+
+/* External/interwiki links keep their own decorations, but their colour and
+   state layer must follow the callout's on-container link colour. */
+.vp-doc m3e-callout a.m3e-link--external:hover,
+.vp-doc m3e-callout.custom-block a.m3e-link--external:hover {
+  background-color: color-mix(in srgb, currentcolor 8%, transparent);
+}
+
+.vp-doc m3e-callout a.m3e-link--external .m3e-link__label,
+.vp-doc m3e-callout.custom-block a.m3e-link--external .m3e-link__label {
+  text-decoration-color: color-mix(in srgb, currentcolor 55%, transparent);
+}
+
+.vp-doc m3e-callout a.m3e-interwiki,
+.vp-doc m3e-callout.custom-block a.m3e-interwiki {
+  color: var(--m3e-callout-link-color);
+  text-decoration-color: color-mix(in srgb, currentcolor 55%, transparent);
+}
+
+.vp-doc m3e-callout a.m3e-interwiki:hover,
+.vp-doc m3e-callout.custom-block a.m3e-interwiki:hover {
+  color: var(--m3e-callout-link-color);
+  text-decoration-color: currentcolor;
+}
+
+.vp-doc m3e-callout a.m3e-interwiki::after,
+.vp-doc m3e-callout.custom-block a.m3e-interwiki::after {
+  background: var(--m3e-callout-link-color);
+}
+
+/* Inline code keeps its own readable chip (`surface-container-high` +
+   `on-surface`) so it never turns into on-container text on the callout
+   surface or a low-contrast tint. The callout selectors outrank VitePress'
+   `.custom-block.<type> code` rules. */
+.vp-doc m3e-callout :not(pre) > code,
+.vp-doc m3e-callout.custom-block :not(pre) > code {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
 }
 
 .vp-doc m3e-callout m3e-callout {

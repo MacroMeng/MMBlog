@@ -113,8 +113,8 @@ const dateLine = computed(() => formatPostDate(props.post.date));
   --m3e-filled-card-hover-container-elevation: var(--md-sys-elevation-level2);
 
   display: block;
-  /* Natural height: the grid aligns cards to the top instead of stretching
-     them to the tallest card in the row. */
+  /* Natural height: the masonry keeps each card at its own content height
+     instead of stretching it to match a row. */
   color: var(--md-sys-color-on-surface);
 }
 
@@ -268,11 +268,9 @@ const dateLine = computed(() => formatPostDate(props.post.date));
   margin-block-start: 0;
 }
 
-@media (min-width: 900px) {
-  .is-featured {
-    grid-column: span 2;
-  }
-}
+/* The home list is a CSS-columns masonry, so the featured card stays in one
+   column band like every other card; it is set apart by its wider cover
+   aspect ratio, larger title and longer summary instead of spanning columns. */
 
 @media (prefers-reduced-motion: reduce) {
   .post-card:hover .post-card__cover,

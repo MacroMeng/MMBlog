@@ -160,11 +160,15 @@ function ccIconSrc(name: string) {
 }
 
 .license-card__icons {
-  display: flex;
+  /* Hug the marks: a fixed 48px box overflowed as soon as a licence carried
+     more than two CC glyphs (CC BY-SA = 3 × 24px + gaps). With 12px padding
+     around the 24px marks, the single-icon case still lands on 48 × 48. */
+  display: inline-flex;
   align-items: center;
   gap: var(--md-sys-measurement-space75);
-  inline-size: 48px;
-  block-size: 48px;
+  inline-size: fit-content;
+  block-size: auto;
+  padding: var(--md-sys-measurement-space150);
   justify-content: center;
   border-radius: var(--md-sys-shape-corner-medium);
   background: var(--md-sys-color-primary-container);
@@ -173,18 +177,21 @@ function ccIconSrc(name: string) {
 
 .license-card__cc-icon {
   display: block;
+  flex: none;
   inline-size: 24px;
   block-size: 24px;
 }
 
+/* Material-icon fallback (licences without CC marks): the wrapper already
+   provides the padded container, so the glyph must not draw a second box. */
 .license-card__icon {
   display: grid;
   place-items: center;
-  inline-size: 48px;
-  block-size: 48px;
-  border-radius: var(--md-sys-shape-corner-medium);
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
   --m3e-icon-size: 24px;
 }
 

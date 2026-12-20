@@ -80,6 +80,27 @@ function label(title: string, className?: string): string {
 }
 
 /**
+ * Builds the minimal inline-render environment for a container title.
+ *
+ * VitePress renders container titles with `md.renderInline(info, { references,
+ * frontmatter, cleanUrls, relativePath, relativizeUrls })` — deliberately no
+ * `path`/`realPath`. Passing the full page `env` instead lets the blog plugin's
+ * core rule (`vitepress_blog`) run `applyBlog` on the title, which appends the
+ * post byline and post navigation inside the callout label. Copying VitePress'
+ * shape keeps the title inline render identical to the stock renderer while
+ * the plugin's `typeof env.path !== "string"` guard skips it.
+ */
+function titleEnv(env: any): Record<string, unknown> {
+  return {
+    references: env?.references,
+    frontmatter: env?.frontmatter,
+    cleanUrls: env?.cleanUrls,
+    relativePath: env?.relativePath,
+    relativizeUrls: env?.relativizeUrls,
+  };
+}
+
+/**
  * Renders GitHub alerts (`> [!NOTE]`), VitePress `:::` containers and GFM
  * task-list checkboxes through the `@m3e/web` component library.
  *
@@ -156,7 +177,7 @@ export function mdComponents(md: MarkdownIt): void {
       const title = info || CONTAINER_TITLES[name] || name.toUpperCase();
       const renderedTitle = noTitle
         ? ""
-        : md.renderInline(md.utils.escapeHtml(title), env);
+        : md.renderInline(md.utils.escapeHtml(title), titleEnv(env));
       const variant = CONTAINER_VARIANTS[name] ?? "primary";
       const iconName = CONTAINER_ICONS[name] ?? "info";
 
