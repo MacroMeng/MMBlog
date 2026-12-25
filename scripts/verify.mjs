@@ -332,6 +332,16 @@ check(
     linkPreviewSource.includes("panelResizeObserver?.disconnect()"),
 );
 check(
+  "the preview panel clamp accounts for the document scroll offset",
+  linkPreviewSource.includes("const scrollX = window.scrollX") &&
+    linkPreviewSource.includes("const scrollY = window.scrollY") &&
+    linkPreviewSource.includes("document.documentElement.clientWidth") &&
+    linkPreviewSource.includes("document.documentElement.clientHeight") &&
+    linkPreviewSource.includes("const minTop = scrollY + VIEWPORT_MARGIN") &&
+    linkPreviewSource.includes("const maxTop = Math.max(") &&
+    !linkPreviewSource.includes("window.innerWidth - width - VIEWPORT_MARGIN"),
+);
+check(
   "home recent posts are a CSS-columns masonry instead of a grid",
   /\.post-grid\s*\{[^}]*column-count:\s*3/s.test(cssSource) &&
     /\.post-grid\s*>\s*\*\s*\{[^}]*break-inside:\s*avoid/s.test(cssSource) &&
@@ -563,7 +573,7 @@ check(
 );
 
 check("a per-blog RSS feed exists", existsSync(join(dist, "blog/feed.xml")));
-check("feed contains all eight public posts", count(feed, /<item>/g) === 8);
+check("feed contains all nine public posts", count(feed, /<item>/g) === 9);
 
 const cssFiles = walk(join(dist, "assets")).filter((file) =>
   file.endsWith(".css"),

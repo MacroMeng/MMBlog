@@ -331,10 +331,14 @@ function onPanelToggle(event: Event) {
  *
  * `m3e-floating-panel` positions itself with floating-ui's `inline` + `flip`
  * middleware only — it never passes `shift`, so a link near the right edge on
- * a narrow screen lets the panel hang off-screen. The panel writes its
- * position as inline `left`/`top` (or `right` in RTL), so we clamp those
- * values here after every positioning pass. `offsetWidth`/`offsetHeight` are
- * layout sizes, unaffected by the open animation's `scaleY`.
+ * a narrow screen lets the panel hang off-screen. Its host is `position:
+ * absolute`, so floating-ui writes `left`/`top` as document coordinates that
+ * already include the page scroll; clamping them against `innerWidth` /
+ * `innerHeight` alone pushed the panel far above the screen whenever the page
+ * was scrolled. Add the scroll offset to the viewport box instead. The
+ * document-element client size is the visible viewport without scrollbars.
+ * `offsetWidth`/`offsetHeight` are layout sizes, unaffected by the open
+ * animation's `scaleY`.
  */
 function clampPanel() {
   const element = panel.value as HTMLElement | null;
@@ -343,30 +347,36 @@ function clampPanel() {
 
   const width = element.offsetWidth;
   const height = element.offsetHeight;
+  const scrollX = window.scrollX;
+  const scrollY = window.scrollY;
+  const viewportWidth = document.documentElement.clientWidth;
+  const viewportHeight = document.documentElement.clientHeight;
+  const minLeft = scrollX + VIEWPORT_MARGIN;
+  const minTop = scrollY + VIEWPORT_MARGIN;
   const maxLeft = Math.max(
-    VIEWPORT_MARGIN,
-    window.innerWidth - width - VIEWPORT_MARGIN,
+    minLeft,
+    scrollX + viewportWidth - width - VIEWPORT_MARGIN,
   );
   const maxTop = Math.max(
-    VIEWPORT_MARGIN,
-    window.innerHeight - height - VIEWPORT_MARGIN,
+    minTop,
+    scrollY + viewportHeight - height - VIEWPORT_MARGIN,
   );
 
   const left = Number.parseFloat(element.style.left);
   if (Number.isFinite(left)) {
-    const clamped = Math.min(Math.max(left, VIEWPORT_MARGIN), maxLeft);
+    const clamped = Math.min(Math.max(left, minLeft), maxLeft);
     if (clamped !== left) element.style.left = `${clamped}px`;
   }
 
   const right = Number.parseFloat(element.style.right);
   if (Number.isFinite(right)) {
-    const clamped = Math.min(Math.max(right, VIEWPORT_MARGIN), maxLeft);
+    const clamped = Math.min(Math.max(right, minLeft), maxLeft);
     if (clamped !== right) element.style.right = `${clamped}px`;
   }
 
   const top = Number.parseFloat(element.style.top);
   if (Number.isFinite(top)) {
-    const clamped = Math.min(Math.max(top, VIEWPORT_MARGIN), maxTop);
+    const clamped = Math.min(Math.max(top, minTop), maxTop);
     if (clamped !== top) element.style.top = `${clamped}px`;
   }
 }
