@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import { withBase } from "vitepress";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { useData, withBase } from "vitepress";
 import { useM3EConfig } from "../composables/useM3EConfig";
 
 const config = useM3EConfig();
+const { isDark } = useData();
 const host = ref<HTMLElement | null>(null);
 
 /**
@@ -18,7 +19,31 @@ const enabled = computed(() => {
   );
 });
 
-const themePath = computed(() => withBase(config.value.giscus.themeUrl));
+// The site toggles VitePress' `isDark` class rather than the OS preference,
+// so pick the generated fixed-palette file instead of relying on the
+// `prefers-color-scheme` media query inside the giscus.app iframe.
+const themePath = computed(() => {
+  const path = withBase(config.value.giscus.themeUrl);
+  return path.replace(/\.css$/, isDark.value ? "-dark.css" : "-light.css");
+});
+
+function sendTheme() {
+  const iframe = host.value?.querySelector<HTMLIFrameElement>(
+    "iframe.giscus-frame",
+  );
+  iframe?.contentWindow?.postMessage(
+    {
+      giscus: {
+        setConfig: {
+          theme: new URL(themePath.value, window.location.origin).href,
+        },
+      },
+    },
+    "https://giscus.app",
+  );
+}
+
+watch(isDark, sendTheme);
 
 function injectScript() {
   if (!enabled.value || !host.value) return;

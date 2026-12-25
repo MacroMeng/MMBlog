@@ -106,19 +106,19 @@ console.log(
  */
 const giscusRoles = [
   // Surfaces and text.
-  ["--color-canvas-default", "background"],
+  ["--color-canvas-default", "surface"],
   ["--color-canvas-overlay", "surface_container_lowest"],
   ["--color-canvas-subtle", "surface_container_high"],
   ["--color-canvas-inset", "surface_container_highest"],
-  ["--color-fg-default", "on_background"],
+  ["--color-fg-default", "on_surface"],
   ["--color-fg-muted", "on_surface_variant"],
   ["--color-fg-subtle", "on_surface_variant"],
   // Borders and accents.
-  ["--color-border-default", "outline"],
+  ["--color-border-default", "outline_variant"],
   ["--color-border-muted", "outline_variant"],
-  ["--color-neutral-muted", "outline_variant"],
+  ["--color-neutral-muted", "surface_container_high"],
   ["--color-accent-fg", "primary"],
-  ["--color-accent-emphasis", "primary_container"],
+  ["--color-accent-emphasis", "primary"],
   ["--color-accent-muted", "primary_container"],
   ["--color-accent-subtle", "primary_container"],
   // Buttons.
@@ -132,7 +132,7 @@ const giscusRoles = [
   ["--color-btn-primary-text", "on_primary"],
   ["--color-btn-primary-bg", "primary"],
   ["--color-btn-primary-border", "outline_variant"],
-  ["--color-btn-primary-hover-bg", "primary_container"],
+  ["--color-btn-primary-hover-bg", "primary"],
   ["--color-btn-primary-selected-bg", "primary"],
   // Reactions, segmented control and status roles.
   ["--color-social-reaction-bg-hover", "surface_container_highest"],
@@ -148,39 +148,81 @@ const giscusRoles = [
   ["--color-danger-muted", "error_container"],
   ["--color-danger-subtle", "error_container"],
   // PrettyLights code-highlight roles, mapped onto the Material palette.
-  ["--color-prettylights-syntax-comment", "outline_variant"],
+  ["--color-prettylights-syntax-comment", "on_surface_variant"],
   ["--color-prettylights-syntax-constant", "primary"],
   ["--color-prettylights-syntax-entity", "secondary"],
   ["--color-prettylights-syntax-storage-modifier-import", "on_surface"],
   ["--color-prettylights-syntax-entity-tag", "tertiary"],
   ["--color-prettylights-syntax-keyword", "tertiary"],
-  ["--color-prettylights-syntax-string", "primary_container"],
-  ["--color-prettylights-syntax-variable", "secondary_container"],
+  ["--color-prettylights-syntax-string", "primary"],
+  ["--color-prettylights-syntax-variable", "secondary"],
   ["--color-prettylights-syntax-markup-heading", "primary"],
   ["--color-prettylights-syntax-markup-list", "tertiary"],
   ["--color-prettylights-syntax-markup-italic", "on_surface"],
   ["--color-prettylights-syntax-markup-bold", "on_surface"],
-  ["--color-prettylights-syntax-markup-deleted-text", "error"],
+  ["--color-prettylights-syntax-markup-deleted-text", "on_error_container"],
   ["--color-prettylights-syntax-markup-deleted-bg", "error_container"],
-  ["--color-prettylights-syntax-markup-inserted-text", "tertiary"],
+  ["--color-prettylights-syntax-markup-inserted-text", "on_tertiary_container"],
   ["--color-prettylights-syntax-markup-inserted-bg", "tertiary_container"],
-  ["--color-prettylights-syntax-markup-changed-text", "secondary"],
+  ["--color-prettylights-syntax-markup-changed-text", "on_secondary_container"],
   ["--color-prettylights-syntax-markup-changed-bg", "secondary_container"],
-  ["--color-prettylights-syntax-markup-ignored-text", "on_surface"],
+  ["--color-prettylights-syntax-markup-ignored-text", "on_primary_container"],
   ["--color-prettylights-syntax-markup-ignored-bg", "primary_container"],
   ["--color-prettylights-syntax-brackethighlighter-unmatched", "error"],
-  ["--color-prettylights-syntax-invalid-illegal-text", "on_surface"],
+  ["--color-prettylights-syntax-invalid-illegal-text", "on_error"],
   ["--color-prettylights-syntax-invalid-illegal-bg", "error"],
-  ["--color-prettylights-syntax-carriage-return-text", "on_surface"],
+  ["--color-prettylights-syntax-carriage-return-text", "on_error"],
   ["--color-prettylights-syntax-carriage-return-bg", "error"],
   ["--color-prettylights-syntax-string-regexp", "tertiary"],
   ["--color-prettylights-syntax-meta-diff-range", "secondary"],
-  ["--color-prettylights-syntax-brackethighlighter-angle", "outline"],
-  ["--color-prettylights-syntax-sublimelinter-gutter-mark", "outline"],
+  ["--color-prettylights-syntax-brackethighlighter-angle", "on_surface_variant"],
+  ["--color-prettylights-syntax-sublimelinter-gutter-mark", "on_surface_variant"],
   [
     "--color-prettylights-syntax-constant-other-reference-link",
-    "primary_container",
+    "primary",
   ],
+];
+
+/**
+ * Giscus' own utility classes use short aliases (`--color-text-primary`,
+ * `--color-bg-primary`, ...) besides the Primer tokens above. Leave those
+ * unset and they fall back to inherited `on_surface` text, so secondary
+ * text, borders and surfaces all render at the high-emphasis contrast.
+ * Point every alias at its Material role token instead.
+ */
+const giscusAliases = [
+  ["--color-attention-muted", "--color-attention-subtle"],
+  ["--color-auto-gray-7", "--color-canvas-subtle"],
+  ["--color-bg-canvas", "--color-canvas-default"],
+  ["--color-bg-canvas-inset", "--color-canvas-inset"],
+  ["--color-bg-info", "--color-accent-subtle"],
+  ["--color-bg-overlay", "--color-canvas-overlay"],
+  ["--color-bg-primary", "--color-canvas-default"],
+  ["--color-bg-secondary", "--color-canvas-subtle"],
+  ["--color-bg-tertiary", "--color-canvas-subtle"],
+  ["--color-border-info", "--color-accent-emphasis"],
+  ["--color-border-primary", "--color-border-default"],
+  ["--color-border-secondary", "--color-border-muted"],
+  ["--color-border-tertiary", "--color-border-muted"],
+  ["--color-box-border-info", "--color-accent-emphasis"],
+  ["--color-btn-active-border", "--color-border-default"],
+  ["--color-btn-primary-disabled-bg", "--color-canvas-subtle"],
+  ["--color-btn-primary-disabled-border", "--color-border-muted"],
+  ["--color-btn-primary-disabled-text", "--color-fg-muted"],
+  ["--color-btn-primary-hover-border", "--color-border-default"],
+  ["--color-diff-blob-num-hover-text", "--color-fg-default"],
+  ["--color-diff-blob-num-text", "--color-fg-muted"],
+  ["--color-hidden-text-expander-bg", "--color-canvas-subtle"],
+  ["--color-input-bg", "--color-canvas-default"],
+  ["--color-input-border", "--color-border-default"],
+  ["--color-input-contrast-bg", "--color-canvas-default"],
+  ["--color-label-border", "--color-border-default"],
+  ["--color-text-danger", "--color-danger-fg"],
+  ["--color-text-link", "--color-accent-fg"],
+  ["--color-text-primary", "--color-fg-default"],
+  ["--color-text-secondary", "--color-fg-muted"],
+  ["--color-text-success", "--color-success-fg"],
+  ["--color-text-tertiary", "--color-fg-subtle"],
 ];
 
 function giscusVars(isDark) {
@@ -189,6 +231,10 @@ function giscusVars(isDark) {
     .map(([token, role]) => `  ${token}: ${roleColor(scheme, role)};`)
     .join("\n");
 }
+
+const giscusAliasVars = giscusAliases
+  .map(([alias, token]) => `  ${alias}: var(${token});`)
+  .join("\n");
 
 const giscusBanner = `/* AUTO-GENERATED by scripts/generate-fallback-theme.mjs — do not edit.
  * Giscus theme · Seed: ${m3eTheme.color} · variant: ${m3eTheme.variant} · contrast: ${m3eTheme.contrast}
@@ -222,6 +268,16 @@ ${giscusVars(true)}
 main {
   color: var(--color-fg-default);
   background-color: var(--color-canvas-default);
+}
+
+.giscus,
+main {
+${giscusAliasVars}
+  --color-btn-shadow: 0 0 transparent;
+  --color-btn-inset-shadow: 0 0 transparent;
+  --color-btn-primary-shadow: 0 0 transparent;
+  --color-btn-primary-inset-shadow: 0 0 transparent;
+  --color-btn-primary-selected-shadow: 0 0 transparent;
 }
 
 .gsc-main {
@@ -311,9 +367,30 @@ main pre {
 }
 `;
 
+const giscusTail = giscusCss.slice(
+  giscusCss.indexOf(".giscus,\n.giscus-frame {"),
+);
+const giscusVariantCss = (isDark) => `${giscusBanner}
+.giscus, main {
+  color-scheme: ${isDark ? "dark" : "light"};
+${giscusVars(isDark)}
+}
+
+${giscusTail}`;
+const giscusLightCss = giscusVariantCss(false);
+const giscusDarkCss = giscusVariantCss(true);
+
 const giscusOutFile = resolve(
   dirname(fileURLToPath(import.meta.url)),
   "../docs/public/giscus-theme.css",
+);
+const giscusLightOutFile = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "../docs/public/giscus-theme-light.css",
+);
+const giscusDarkOutFile = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "../docs/public/giscus-theme-dark.css",
 );
 await mkdir(dirname(giscusOutFile), { recursive: true });
 let previousGiscus = "";
@@ -324,6 +401,18 @@ try {
 }
 if (previousGiscus !== giscusCss)
   await writeFile(giscusOutFile, giscusCss, "utf8");
+for (const [file, css] of [
+  [giscusLightOutFile, giscusLightCss],
+  [giscusDarkOutFile, giscusDarkCss],
+]) {
+  let previous = "";
+  try {
+    previous = await readFile(file, "utf8");
+  } catch {
+    // First run: the file does not exist yet.
+  }
+  if (previous !== css) await writeFile(file, css, "utf8");
+}
 console.log(
   `[theme] giscus theme ${previousGiscus === giscusCss ? "up to date" : "written"} for ${m3eTheme.color}`,
 );

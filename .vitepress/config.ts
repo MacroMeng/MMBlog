@@ -449,6 +449,14 @@ export default withBlog(
       // GET /api/link-summary?url=… — reads the target page's <meta> tags for
       // the hover card. Static builds use docs/public/link-summaries.json.
       plugins: [linkSummaryApi()],
+      // Giscus' iframe (https://giscus.app) loads /giscus-theme.css as a
+      // cross-origin stylesheet; allow it in dev and preview too.
+      server: {
+        headers: { "Access-Control-Allow-Origin": "*" },
+      },
+      preview: {
+        headers: { "Access-Control-Allow-Origin": "*" },
+      },
     },
     vue: {
       template: {

@@ -12,11 +12,11 @@
   --color-fg-default: #34313a;
   --color-fg-muted: #615d68;
   --color-fg-subtle: #615d68;
-  --color-border-default: #7d7983;
+  --color-border-default: #b5b0bb;
   --color-border-muted: #b5b0bb;
-  --color-neutral-muted: #b5b0bb;
+  --color-neutral-muted: #ece6f0;
   --color-accent-fg: #655789;
-  --color-accent-emphasis: #d4c3fd;
+  --color-accent-emphasis: #655789;
   --color-accent-muted: #d4c3fd;
   --color-accent-subtle: #d4c3fd;
   --color-btn-bg: #ece6f0;
@@ -29,7 +29,7 @@
   --color-btn-primary-text: #fdf7ff;
   --color-btn-primary-bg: #655789;
   --color-btn-primary-border: #b5b0bb;
-  --color-btn-primary-hover-bg: #d4c3fd;
+  --color-btn-primary-hover-bg: #655789;
   --color-btn-primary-selected-bg: #655789;
   --color-social-reaction-bg-hover: #e7e0ec;
   --color-social-reaction-bg-reacted-hover: #d4c3fd;
@@ -43,36 +43,36 @@
   --color-danger-fg: #a8364b;
   --color-danger-muted: #f97386;
   --color-danger-subtle: #f97386;
-  --color-prettylights-syntax-comment: #b5b0bb;
+  --color-prettylights-syntax-comment: #615d68;
   --color-prettylights-syntax-constant: #655789;
   --color-prettylights-syntax-entity: #625c71;
   --color-prettylights-syntax-storage-modifier-import: #34313a;
   --color-prettylights-syntax-entity-tag: #7b5270;
   --color-prettylights-syntax-keyword: #7b5270;
-  --color-prettylights-syntax-string: #d4c3fd;
-  --color-prettylights-syntax-variable: #e8def8;
+  --color-prettylights-syntax-string: #655789;
+  --color-prettylights-syntax-variable: #625c71;
   --color-prettylights-syntax-markup-heading: #655789;
   --color-prettylights-syntax-markup-list: #7b5270;
   --color-prettylights-syntax-markup-italic: #34313a;
   --color-prettylights-syntax-markup-bold: #34313a;
-  --color-prettylights-syntax-markup-deleted-text: #a8364b;
+  --color-prettylights-syntax-markup-deleted-text: #6e0523;
   --color-prettylights-syntax-markup-deleted-bg: #f97386;
-  --color-prettylights-syntax-markup-inserted-text: #7b5270;
+  --color-prettylights-syntax-markup-inserted-text: #5f3956;
   --color-prettylights-syntax-markup-inserted-bg: #f4bfe3;
-  --color-prettylights-syntax-markup-changed-text: #625c71;
+  --color-prettylights-syntax-markup-changed-text: #554f63;
   --color-prettylights-syntax-markup-changed-bg: #e8def8;
-  --color-prettylights-syntax-markup-ignored-text: #34313a;
+  --color-prettylights-syntax-markup-ignored-text: #493c6c;
   --color-prettylights-syntax-markup-ignored-bg: #d4c3fd;
   --color-prettylights-syntax-brackethighlighter-unmatched: #a8364b;
-  --color-prettylights-syntax-invalid-illegal-text: #34313a;
+  --color-prettylights-syntax-invalid-illegal-text: #fff7f7;
   --color-prettylights-syntax-invalid-illegal-bg: #a8364b;
-  --color-prettylights-syntax-carriage-return-text: #34313a;
+  --color-prettylights-syntax-carriage-return-text: #fff7f7;
   --color-prettylights-syntax-carriage-return-bg: #a8364b;
   --color-prettylights-syntax-string-regexp: #7b5270;
   --color-prettylights-syntax-meta-diff-range: #625c71;
-  --color-prettylights-syntax-brackethighlighter-angle: #7d7983;
-  --color-prettylights-syntax-sublimelinter-gutter-mark: #7d7983;
-  --color-prettylights-syntax-constant-other-reference-link: #d4c3fd;
+  --color-prettylights-syntax-brackethighlighter-angle: #615d68;
+  --color-prettylights-syntax-sublimelinter-gutter-mark: #615d68;
+  --color-prettylights-syntax-constant-other-reference-link: #655789;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -85,11 +85,11 @@
   --color-fg-default: #eae3ef;
   --color-fg-muted: #aea9b4;
   --color-fg-subtle: #aea9b4;
-  --color-border-default: #78737e;
+  --color-border-default: #4a4650;
   --color-border-muted: #4a4650;
-  --color-neutral-muted: #4a4650;
+  --color-neutral-muted: #211e26;
   --color-accent-fg: #cdc0ec;
-  --color-accent-emphasis: #574d72;
+  --color-accent-emphasis: #cdc0ec;
   --color-accent-muted: #574d72;
   --color-accent-subtle: #574d72;
   --color-btn-bg: #211e26;
@@ -102,7 +102,7 @@
   --color-btn-primary-text: #443a5f;
   --color-btn-primary-bg: #cdc0ec;
   --color-btn-primary-border: #4a4650;
-  --color-btn-primary-hover-bg: #574d72;
+  --color-btn-primary-hover-bg: #cdc0ec;
   --color-btn-primary-selected-bg: #cdc0ec;
   --color-social-reaction-bg-hover: #27242d;
   --color-social-reaction-bg-reacted-hover: #574d72;
@@ -116,36 +116,36 @@
   --color-danger-fg: #f97386;
   --color-danger-muted: #871c34;
   --color-danger-subtle: #871c34;
-  --color-prettylights-syntax-comment: #4a4650;
+  --color-prettylights-syntax-comment: #aea9b4;
   --color-prettylights-syntax-constant: #cdc0ec;
   --color-prettylights-syntax-entity: #cbc2db;
   --color-prettylights-syntax-storage-modifier-import: #eae3ef;
   --color-prettylights-syntax-entity-tag: #ffcfef;
   --color-prettylights-syntax-keyword: #ffcfef;
-  --color-prettylights-syntax-string: #574d72;
-  --color-prettylights-syntax-variable: #3e384c;
+  --color-prettylights-syntax-string: #cdc0ec;
+  --color-prettylights-syntax-variable: #cbc2db;
   --color-prettylights-syntax-markup-heading: #cdc0ec;
   --color-prettylights-syntax-markup-list: #ffcfef;
   --color-prettylights-syntax-markup-italic: #eae3ef;
   --color-prettylights-syntax-markup-bold: #eae3ef;
-  --color-prettylights-syntax-markup-deleted-text: #f97386;
+  --color-prettylights-syntax-markup-deleted-text: #ff97a3;
   --color-prettylights-syntax-markup-deleted-bg: #871c34;
-  --color-prettylights-syntax-markup-inserted-text: #ffcfef;
+  --color-prettylights-syntax-markup-inserted-text: #5f3956;
   --color-prettylights-syntax-markup-inserted-bg: #f4bfe3;
-  --color-prettylights-syntax-markup-changed-text: #cbc2db;
+  --color-prettylights-syntax-markup-changed-text: #c4bbd4;
   --color-prettylights-syntax-markup-changed-bg: #3e384c;
-  --color-prettylights-syntax-markup-ignored-text: #eae3ef;
+  --color-prettylights-syntax-markup-ignored-text: #e9deff;
   --color-prettylights-syntax-markup-ignored-bg: #574d72;
   --color-prettylights-syntax-brackethighlighter-unmatched: #f97386;
-  --color-prettylights-syntax-invalid-illegal-text: #eae3ef;
+  --color-prettylights-syntax-invalid-illegal-text: #490013;
   --color-prettylights-syntax-invalid-illegal-bg: #f97386;
-  --color-prettylights-syntax-carriage-return-text: #eae3ef;
+  --color-prettylights-syntax-carriage-return-text: #490013;
   --color-prettylights-syntax-carriage-return-bg: #f97386;
   --color-prettylights-syntax-string-regexp: #ffcfef;
   --color-prettylights-syntax-meta-diff-range: #cbc2db;
-  --color-prettylights-syntax-brackethighlighter-angle: #78737e;
-  --color-prettylights-syntax-sublimelinter-gutter-mark: #78737e;
-  --color-prettylights-syntax-constant-other-reference-link: #574d72;
+  --color-prettylights-syntax-brackethighlighter-angle: #aea9b4;
+  --color-prettylights-syntax-sublimelinter-gutter-mark: #aea9b4;
+  --color-prettylights-syntax-constant-other-reference-link: #cdc0ec;
   }
 }
 
@@ -163,6 +163,47 @@
 main {
   color: var(--color-fg-default);
   background-color: var(--color-canvas-default);
+}
+
+.giscus,
+main {
+  --color-attention-muted: var(--color-attention-subtle);
+  --color-auto-gray-7: var(--color-canvas-subtle);
+  --color-bg-canvas: var(--color-canvas-default);
+  --color-bg-canvas-inset: var(--color-canvas-inset);
+  --color-bg-info: var(--color-accent-subtle);
+  --color-bg-overlay: var(--color-canvas-overlay);
+  --color-bg-primary: var(--color-canvas-default);
+  --color-bg-secondary: var(--color-canvas-subtle);
+  --color-bg-tertiary: var(--color-canvas-subtle);
+  --color-border-info: var(--color-accent-emphasis);
+  --color-border-primary: var(--color-border-default);
+  --color-border-secondary: var(--color-border-muted);
+  --color-border-tertiary: var(--color-border-muted);
+  --color-box-border-info: var(--color-accent-emphasis);
+  --color-btn-active-border: var(--color-border-default);
+  --color-btn-primary-disabled-bg: var(--color-canvas-subtle);
+  --color-btn-primary-disabled-border: var(--color-border-muted);
+  --color-btn-primary-disabled-text: var(--color-fg-muted);
+  --color-btn-primary-hover-border: var(--color-border-default);
+  --color-diff-blob-num-hover-text: var(--color-fg-default);
+  --color-diff-blob-num-text: var(--color-fg-muted);
+  --color-hidden-text-expander-bg: var(--color-canvas-subtle);
+  --color-input-bg: var(--color-canvas-default);
+  --color-input-border: var(--color-border-default);
+  --color-input-contrast-bg: var(--color-canvas-default);
+  --color-label-border: var(--color-border-default);
+  --color-text-danger: var(--color-danger-fg);
+  --color-text-link: var(--color-accent-fg);
+  --color-text-primary: var(--color-fg-default);
+  --color-text-secondary: var(--color-fg-muted);
+  --color-text-success: var(--color-success-fg);
+  --color-text-tertiary: var(--color-fg-subtle);
+  --color-btn-shadow: 0 0 transparent;
+  --color-btn-inset-shadow: 0 0 transparent;
+  --color-btn-primary-shadow: 0 0 transparent;
+  --color-btn-primary-inset-shadow: 0 0 transparent;
+  --color-btn-primary-selected-shadow: 0 0 transparent;
 }
 
 .gsc-main {

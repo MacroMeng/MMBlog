@@ -789,6 +789,50 @@ check(
     ).includes("site-footer__logo"),
 );
 
+check(
+  "interwiki links get the trailing arrow_outward icon like external links",
+  wikilinkerSource.includes("m3e-link__label") &&
+    wikilinkerSource.includes("m3e-link__arrow") &&
+    wikilinkerSource.includes('name="arrow_outward"') &&
+    cssSource.includes("a.m3e-interwiki .m3e-link__arrow"),
+);
+
+check(
+  "mobile fenced code blocks stay inside the page gutter",
+  /\.vp-doc div\[class\*="language-"\],\s*\.vp-block\s*\{[^}]*margin-inline:\s*0/s.test(
+    cssSource,
+  ),
+);
+
+const giscusGeneratorSource = readFileSync(
+  join(root, "scripts/generate-fallback-theme.mjs"),
+  "utf8",
+);
+check(
+  "the Giscus palette uses matched Material role pairs",
+  giscusGeneratorSource.includes('["--color-fg-default", "on_surface"]') &&
+    giscusGeneratorSource.includes('["--color-border-default", "outline_variant"]') &&
+    giscusGeneratorSource.includes('["--color-prettylights-syntax-string", "primary"]') &&
+    giscusGeneratorSource.includes('["--color-prettylights-syntax-variable", "secondary"]') &&
+    !giscusGeneratorSource.includes('["--color-fg-default", "on_background"]'),
+);
+check(
+  "the Giscus theme defines its utility aliases and per-scheme files",
+  read("giscus-theme.css").includes(
+    "--color-text-secondary: var(--color-fg-muted);",
+  ) &&
+    read("giscus-theme.css").includes("--color-text-primary: var(--color-fg-default);") &&
+    existsSync(join(root, "docs/public/giscus-theme-light.css")) &&
+    existsSync(join(root, "docs/public/giscus-theme-dark.css")) &&
+    readFileSync(
+      join(root, ".vitepress/theme/components/Giscus.vue"),
+      "utf8",
+    ).includes("isDark") &&
+    readFileSync(join(root, ".vitepress/config.ts"), "utf8").includes(
+      "Access-Control-Allow-Origin",
+    ),
+);
+
 if (failed > 0) {
   console.error(`\n${failed} check(s) failed.`);
   process.exit(1);

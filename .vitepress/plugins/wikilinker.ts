@@ -59,7 +59,11 @@ export function interwiki(md: MarkdownIt) {
         ["data-link-preview", href],
       ];
       if (host) open.attrs.push(["data-link-preview-host", host]);
+      state.push("html_inline", "", 0).content =
+        '<span class="m3e-link__label">';
       state.push("text", "", 0).content = (label ?? target).trim();
+      state.push("html_inline", "", 0).content =
+        '</span><m3e-icon class="m3e-link__arrow" name="arrow_outward" aria-hidden="true"></m3e-icon>';
       state.push("link_close", "a", -1);
     }
     state.pos += raw.length;

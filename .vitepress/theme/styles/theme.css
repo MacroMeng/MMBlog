@@ -985,6 +985,15 @@ body > .VPLocalSearchBox .excerpt mark {
   box-shadow: none;
 }
 
+/* VitePress gives fenced blocks `margin: 1rem -1.5rem` below 40rem, which
+   overhangs the 20px page gutter (the block starts at -4px and ends 24px
+   short on the right). Keep blocks inside the reading column at every
+   width, like every other block-level element. */
+.vp-doc div[class*="language-"],
+.vp-block {
+  margin-inline: 0;
+}
+
 .vp-doc div[class*="language-"] pre,
 .vp-doc div[class*="language-"] code {
   max-inline-size: 100%;
@@ -1164,19 +1173,24 @@ samp,
 }
 
 .vp-doc m3e-callout a.m3e-link--external .m3e-link__label,
-.vp-doc m3e-callout.custom-block a.m3e-link--external .m3e-link__label {
+.vp-doc m3e-callout.custom-block a.m3e-link--external .m3e-link__label,
+.vp-doc m3e-callout a.m3e-interwiki .m3e-link__label,
+.vp-doc m3e-callout.custom-block a.m3e-interwiki .m3e-link__label {
   text-decoration-color: color-mix(in srgb, currentcolor 55%, transparent);
 }
 
 .vp-doc m3e-callout a.m3e-interwiki,
 .vp-doc m3e-callout.custom-block a.m3e-interwiki {
   color: var(--m3e-callout-link-color);
-  text-decoration-color: color-mix(in srgb, currentcolor 55%, transparent);
 }
 
 .vp-doc m3e-callout a.m3e-interwiki:hover,
 .vp-doc m3e-callout.custom-block a.m3e-interwiki:hover {
   color: var(--m3e-callout-link-color);
+}
+
+.vp-doc m3e-callout a.m3e-interwiki:hover .m3e-link__label,
+.vp-doc m3e-callout.custom-block a.m3e-interwiki:hover .m3e-link__label {
   text-decoration-color: currentcolor;
 }
 

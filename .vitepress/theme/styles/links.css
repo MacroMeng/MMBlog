@@ -24,6 +24,12 @@
   padding-inline: 0.2em;
   border-radius: var(--md-sys-shape-corner-extra-small);
   color: var(--md-sys-color-primary);
+  text-decoration: none;
+  isolation: isolate;
+  transition: text-decoration-color var(--md-sys-motion-spring-fast-effects);
+}
+
+.vp-doc a.m3e-interwiki .m3e-link__label {
   text-decoration: underline;
   text-decoration-color: color-mix(
     in srgb,
@@ -31,11 +37,9 @@
     transparent
   );
   text-underline-offset: 0.16em;
-  isolation: isolate;
-  transition: text-decoration-color var(--md-sys-motion-spring-fast-effects);
 }
 
-.vp-doc a.m3e-interwiki:hover {
+.vp-doc a.m3e-interwiki:hover .m3e-link__label {
   text-decoration-color: currentcolor;
 }
 
@@ -156,13 +160,15 @@
   vertical-align: -0.16em;
 }
 
-.vp-doc a.m3e-link--external .m3e-link__arrow {
+.vp-doc a.m3e-link--external .m3e-link__arrow,
+.vp-doc a.m3e-interwiki .m3e-link__arrow {
   --m3e-icon-size: 1.05em;
   margin-inline-start: 0.16em;
   vertical-align: -0.12em;
   transition: transform var(--md-sys-motion-spring-fast-spatial);
 }
 
-.vp-doc a.m3e-link--external:hover .m3e-link__arrow {
+.vp-doc a.m3e-link--external:hover .m3e-link__arrow,
+.vp-doc a.m3e-interwiki:hover .m3e-link__arrow {
   transform: translate(0.12em, -0.12em);
 }
